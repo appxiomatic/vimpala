@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Vimpala",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Browse Safari from the keyboard, in the spirit of Vim.",
   "icons": {
     "16": "icons/icon16.png",

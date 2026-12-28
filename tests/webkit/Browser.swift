@@ -112,6 +112,18 @@ final class Browser: NSObject, WKWebExtensionWindow, WKWebExtensionControllerDel
         window.orderFrontRegardless()
     }
 
+    /// Returns what's on screen. WKWebView.takeSnapshot differs, in that it paints the page anew.
+    func captureWindow() -> NSBitmapImageRep {
+        // The SDK no longer declares this function, but its replacement needs the user's permission.
+        typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+        let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage")!
+        let includingWindow: UInt32 = 1 << 3
+        let ignoringShadow: UInt32 = 1 << 0
+        let image = unsafeBitCast(symbol, to: Capture.self)(
+            .null, includingWindow, UInt32(window.windowNumber), ignoringShadow)!
+        return NSBitmapImageRep(cgImage: image.takeRetainedValue())
+    }
+
     func loadExtension() throws {
         try controller.load(context)
         controller.didOpenWindow(self)

@@ -480,6 +480,7 @@ const matchHighlights = {
 
   show(matches, activeIndex) {
     this.activeRange = createMatchRange(matches[activeIndex]);
+    this.remove("vimium-find-active");
     CSS.highlights.set("vimium-find-active", new Highlight(this.activeRange));
     document.addEventListener("selectionchange", this.onSelectionChange, true);
     const lastStart = Math.max(0, matches.length - this.maxMatches);
@@ -492,14 +493,22 @@ const matchHighlights = {
         highlight.add(range);
       }
     }
+    this.remove("vimium-find-match");
     CSS.highlights.set("vimium-find-match", highlight);
+  },
+
+  // WebKit doesn't repaint the ranges of a highlight which is deleted or replaced, so they would stay
+  // visible. It does when the highlight is cleared.
+  remove(name) {
+    CSS.highlights.get(name)?.clear();
+    CSS.highlights.delete(name);
   },
 
   clear() {
     this.activeRange = null;
     document.removeEventListener("selectionchange", this.onSelectionChange, true);
-    CSS.highlights.delete("vimium-find-active");
-    CSS.highlights.delete("vimium-find-match");
+    this.remove("vimium-find-active");
+    this.remove("vimium-find-match");
   },
 
   // A selection the user makes, such as with a click, ends the search, as Escape does. A caret at

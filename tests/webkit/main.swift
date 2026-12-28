@@ -156,6 +156,34 @@ func allTests() -> [(String, (Harness) async throws -> Void)] {[
         try await h.press("j")
         try await h.waitUntil("commands work again") { (try await h.js("scrollY") as? Double ?? 0) > 0 }
     }),
+    ("removes highlights which no longer match", { h in
+        func count(_ isColor: (NSColor) -> Bool) async throws -> Int {
+            // Wait for WebKit to paint.
+            try await Task.sleep(for: .milliseconds(400))
+            let bitmap = await h.browser.captureWindow()
+            var result = 0
+            for y in stride(from: 0, to: bitmap.pixelsHigh / 2, by: 2) {
+                for x in stride(from: 0, to: bitmap.pixelsWide, by: 2)
+                where isColor(bitmap.colorAt(x: x, y: y)!.usingColorSpace(.deviceRGB)!) { result += 1 }
+            }
+            return result
+        }
+        let isYellow = { (c: NSColor) in c.redComponent > 0.9 && c.greenComponent > 0.9 && c.blueComponent < 0.4 }
+        let isOrange = { (c: NSColor) in
+            c.redComponent > 0.9 && c.greenComponent > 0.4 && c.greenComponent < 0.75 && c.blueComponent < 0.4
+        }
+        try await h.press("/")
+        try await h.waitUntil("the HUD is shown") { try await h.isShowing("vimium-hud-frame") }
+        try await Task.sleep(for: .milliseconds(300))
+        try await h.press("o")
+        try h.expect(try await count(isYellow) > 0, "The other matches should be yellow")
+        try await h.press("v")
+        // Slivers can remain, because WebKit paints highlights slightly larger than it clears them.
+        try h.expect(try await count(isYellow) < 20, "Highlights of the shorter query remain")
+        try h.expect(try await count(isOrange) > 0, "The match should be orange")
+        try await h.press("\u{1b}")
+        try h.expect(try await count(isOrange) < 20, "Highlights remain after Escape")
+    }),
     ("searches from the Vomnibar", { h in
         try await h.press("o")
         try await h.waitUntil("the Vomnibar is shown") { try await h.isShowing("vomnibar-frame") }

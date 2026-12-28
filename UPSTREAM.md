@@ -23,6 +23,8 @@ separate files where possible. To see what changed upstream since:
   `DomUtils.focusWhenShown`.
 - An iframe which is loaded with `display: none` while the page is zoomed is drawn with the zoom applied twice. So
   the UI's iframes are hidden with `visibility: hidden`. See `vimium.css`.
+- The ranges of a CSS highlight aren't repainted when it is deleted or replaced, only when it is cleared. See
+  `matchHighlights` in `mode_find.js`.
 - Moving the focus to another frame clears the selection. See `HUD.hideFindMode`.
 - Right after the extension is turned on, messages from a page can get no response. See `initializeFrame`.
 - After `history.pushState`, `sender.tab.url` can be out of date, so the page sends its URL. There is no
