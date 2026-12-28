@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+  <head><title>Index</title></head>
+  <body>
+    <p><a id="plain" href="page2.html">Plain link</a></p>
+    <p><a id="blank" href="page3.html" target="_blank">Blank link</a></p>
+    <p><input id="input" type="text"></p>
+    <p>The quick brown fox jumps over the lazy dog.</p>
+    <div style="height: 5000px"></div>
+    <script>
+      window.clicks = [];
+      window.keys = [];
+      document.addEventListener("click", (e) => clicks.push(e.target.id));
+      document.addEventListener("keydown", (e) => keys.push(e.key));
+    </script>
+  </body>
+</html>

@@ -1,0 +1,629 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		2D5C0DC330E1DFFB00AF9533 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D5C0DC230E1DFFB00AF9533 /* AppDelegate.swift */; };
+		2D5C0DC730E1DFFB00AF9533 /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = 2D5C0DC530E1DFFB00AF9533 /* Main.html */; };
+		2D5C0DC930E1DFFB00AF9533 /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 2D5C0DC830E1DFFB00AF9533 /* Icon.png */; };
+		2D5C0DCB30E1DFFB00AF9533 /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = 2D5C0DCA30E1DFFB00AF9533 /* Style.css */; };
+		2D5C0DCD30E1DFFB00AF9533 /* Script.js in Resources */ = {isa = PBXBuildFile; fileRef = 2D5C0DCC30E1DFFB00AF9533 /* Script.js */; };
+		2D5C0DCF30E1DFFB00AF9533 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D5C0DCE30E1DFFB00AF9533 /* ViewController.swift */; };
+		2D5C0DD230E1DFFB00AF9533 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 2D5C0DD030E1DFFB00AF9533 /* Main.storyboard */; };
+		2D5C0DD430E1DFFC00AF9533 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2D5C0DD330E1DFFC00AF9533 /* Assets.xcassets */; };
+		2D5C0DDB30E1DFFC00AF9533 /* Vimpala Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2D5C0DDA30E1DFFC00AF9533 /* Vimpala Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		2D5C0DE030E1DFFC00AF9533 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D5C0DDF30E1DFFC00AF9533 /* SafariWebExtensionHandler.swift */; };
+		2D5C0DF330E1DFFC00AF9533 /* resources in Resources */ = {isa = PBXBuildFile; fileRef = 2D5C0DEC30E1DFFC00AF9533 /* resources */; };
+		2D5C0DF430E1DFFC00AF9533 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 2D5C0DED30E1DFFC00AF9533 /* icons */; };
+		2D5C0DF530E1DFFC00AF9533 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 2D5C0DEE30E1DFFC00AF9533 /* manifest.json */; };
+		2D5C0DF630E1DFFC00AF9533 /* lib in Resources */ = {isa = PBXBuildFile; fileRef = 2D5C0DEF30E1DFFC00AF9533 /* lib */; };
+		2D5C0DF730E1DFFC00AF9533 /* pages in Resources */ = {isa = PBXBuildFile; fileRef = 2D5C0DF030E1DFFC00AF9533 /* pages */; };
+		2D5C0DF830E1DFFC00AF9533 /* content_scripts in Resources */ = {isa = PBXBuildFile; fileRef = 2D5C0DF130E1DFFC00AF9533 /* content_scripts */; };
+		2D5C0DF930E1DFFC00AF9533 /* background_scripts in Resources */ = {isa = PBXBuildFile; fileRef = 2D5C0DF230E1DFFC00AF9533 /* background_scripts */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		2D5C0DDC30E1DFFC00AF9533 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2D5C0DB730E1DFFB00AF9533 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2D5C0DD930E1DFFC00AF9533;
+			remoteInfo = "Vimpala Extension";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		2D5C0DE730E1DFFC00AF9533 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				2D5C0DDB30E1DFFC00AF9533 /* Vimpala Extension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		2D5C0DBF30E1DFFB00AF9533 /* Vimpala.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Vimpala.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2D5C0DC230E1DFFB00AF9533 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		2D5C0DC630E1DFFB00AF9533 /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = Base; path = Base.lproj/Main.html; sourceTree = "<group>"; };
+		2D5C0DC830E1DFFB00AF9533 /* Icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Icon.png; sourceTree = "<group>"; };
+		2D5C0DCA30E1DFFB00AF9533 /* Style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = Style.css; sourceTree = "<group>"; };
+		2D5C0DCC30E1DFFB00AF9533 /* Script.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Script.js; sourceTree = "<group>"; };
+		2D5C0DCE30E1DFFB00AF9533 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
+		2D5C0DD130E1DFFB00AF9533 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		2D5C0DD330E1DFFC00AF9533 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		2D5C0DD530E1DFFC00AF9533 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		2D5C0DDA30E1DFFC00AF9533 /* Vimpala Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Vimpala Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		2D5C0DDF30E1DFFC00AF9533 /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
+		2D5C0DE130E1DFFC00AF9533 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		2D5C0DEC30E1DFFC00AF9533 /* resources */ = {isa = PBXFileReference; lastKnownFileType = folder; name = resources; path = ../../../extension/resources; sourceTree = "<group>"; };
+		2D5C0DED30E1DFFC00AF9533 /* icons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icons; path = ../../../extension/icons; sourceTree = "<group>"; };
+		2D5C0DEE30E1DFFC00AF9533 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = ../../../extension/manifest.json; sourceTree = "<group>"; };
+		2D5C0DEF30E1DFFC00AF9533 /* lib */ = {isa = PBXFileReference; lastKnownFileType = folder; name = lib; path = ../../../extension/lib; sourceTree = "<group>"; };
+		2D5C0DF030E1DFFC00AF9533 /* pages */ = {isa = PBXFileReference; lastKnownFileType = folder; name = pages; path = ../../../extension/pages; sourceTree = "<group>"; };
+		2D5C0DF130E1DFFC00AF9533 /* content_scripts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = content_scripts; path = ../../../extension/content_scripts; sourceTree = "<group>"; };
+		2D5C0DF230E1DFFC00AF9533 /* background_scripts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = background_scripts; path = ../../../extension/background_scripts; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2D5C0DBC30E1DFFB00AF9533 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2D5C0DD730E1DFFC00AF9533 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2D5C0DB630E1DFFB00AF9533 = {
+			isa = PBXGroup;
+			children = (
+				2D5C0DC130E1DFFB00AF9533 /* Vimpala */,
+				2D5C0DDE30E1DFFC00AF9533 /* Vimpala Extension */,
+				2D5C0DC030E1DFFB00AF9533 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		2D5C0DC030E1DFFB00AF9533 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				2D5C0DBF30E1DFFB00AF9533 /* Vimpala.app */,
+				2D5C0DDA30E1DFFC00AF9533 /* Vimpala Extension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		2D5C0DC130E1DFFB00AF9533 /* Vimpala */ = {
+			isa = PBXGroup;
+			children = (
+				2D5C0DC230E1DFFB00AF9533 /* AppDelegate.swift */,
+				2D5C0DCE30E1DFFB00AF9533 /* ViewController.swift */,
+				2D5C0DD030E1DFFB00AF9533 /* Main.storyboard */,
+				2D5C0DD330E1DFFC00AF9533 /* Assets.xcassets */,
+				2D5C0DD530E1DFFC00AF9533 /* Info.plist */,
+				2D5C0DC430E1DFFB00AF9533 /* Resources */,
+			);
+			path = Vimpala;
+			sourceTree = "<group>";
+		};
+		2D5C0DC430E1DFFB00AF9533 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				2D5C0DC530E1DFFB00AF9533 /* Main.html */,
+				2D5C0DC830E1DFFB00AF9533 /* Icon.png */,
+				2D5C0DCA30E1DFFB00AF9533 /* Style.css */,
+				2D5C0DCC30E1DFFB00AF9533 /* Script.js */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		2D5C0DDE30E1DFFC00AF9533 /* Vimpala Extension */ = {
+			isa = PBXGroup;
+			children = (
+				2D5C0DEB30E1DFFC00AF9533 /* Resources */,
+				2D5C0DDF30E1DFFC00AF9533 /* SafariWebExtensionHandler.swift */,
+				2D5C0DE130E1DFFC00AF9533 /* Info.plist */,
+			);
+			path = "Vimpala Extension";
+			sourceTree = "<group>";
+		};
+		2D5C0DEB30E1DFFC00AF9533 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				2D5C0DEC30E1DFFC00AF9533 /* resources */,
+				2D5C0DED30E1DFFC00AF9533 /* icons */,
+				2D5C0DEE30E1DFFC00AF9533 /* manifest.json */,
+				2D5C0DEF30E1DFFC00AF9533 /* lib */,
+				2D5C0DF030E1DFFC00AF9533 /* pages */,
+				2D5C0DF130E1DFFC00AF9533 /* content_scripts */,
+				2D5C0DF230E1DFFC00AF9533 /* background_scripts */,
+			);
+			name = Resources;
+			path = "Vimpala Extension";
+			sourceTree = SOURCE_ROOT;
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2D5C0DBE30E1DFFB00AF9533 /* Vimpala */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2D5C0DE830E1DFFC00AF9533 /* Build configuration list for PBXNativeTarget "Vimpala" */;
+			buildPhases = (
+				2D5C0DBB30E1DFFB00AF9533 /* Sources */,
+				2D5C0DBC30E1DFFB00AF9533 /* Frameworks */,
+				2D5C0DBD30E1DFFB00AF9533 /* Resources */,
+				2D5C0DE730E1DFFC00AF9533 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2D5C0DDD30E1DFFC00AF9533 /* PBXTargetDependency */,
+			);
+			name = Vimpala;
+			packageProductDependencies = (
+			);
+			productName = Vimpala;
+			productReference = 2D5C0DBF30E1DFFB00AF9533 /* Vimpala.app */;
+			productType = "com.apple.product-type.application";
+		};
+		2D5C0DD930E1DFFC00AF9533 /* Vimpala Extension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2D5C0DE430E1DFFC00AF9533 /* Build configuration list for PBXNativeTarget "Vimpala Extension" */;
+			buildPhases = (
+				2D5C0DD630E1DFFC00AF9533 /* Sources */,
+				2D5C0DD730E1DFFC00AF9533 /* Frameworks */,
+				2D5C0DD830E1DFFC00AF9533 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Vimpala Extension";
+			packageProductDependencies = (
+			);
+			productName = "Vimpala Extension";
+			productReference = 2D5C0DDA30E1DFFC00AF9533 /* Vimpala Extension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2D5C0DB730E1DFFB00AF9533 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2660;
+				LastUpgradeCheck = 2660;
+				TargetAttributes = {
+					2D5C0DBE30E1DFFB00AF9533 = {
+						CreatedOnToolsVersion = 26.6;
+					};
+					2D5C0DD930E1DFFC00AF9533 = {
+						CreatedOnToolsVersion = 26.6;
+					};
+				};
+			};
+			buildConfigurationList = 2D5C0DBA30E1DFFB00AF9533 /* Build configuration list for PBXProject "Vimpala" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 2D5C0DB630E1DFFB00AF9533;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 2D5C0DC030E1DFFB00AF9533 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2D5C0DBE30E1DFFB00AF9533 /* Vimpala */,
+				2D5C0DD930E1DFFC00AF9533 /* Vimpala Extension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		2D5C0DBD30E1DFFB00AF9533 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2D5C0DC930E1DFFB00AF9533 /* Icon.png in Resources */,
+				2D5C0DD230E1DFFB00AF9533 /* Main.storyboard in Resources */,
+				2D5C0DCD30E1DFFB00AF9533 /* Script.js in Resources */,
+				2D5C0DC730E1DFFB00AF9533 /* Main.html in Resources */,
+				2D5C0DD430E1DFFC00AF9533 /* Assets.xcassets in Resources */,
+				2D5C0DCB30E1DFFB00AF9533 /* Style.css in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2D5C0DD830E1DFFC00AF9533 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2D5C0DF330E1DFFC00AF9533 /* resources in Resources */,
+				2D5C0DF730E1DFFC00AF9533 /* pages in Resources */,
+				2D5C0DF530E1DFFC00AF9533 /* manifest.json in Resources */,
+				2D5C0DF630E1DFFC00AF9533 /* lib in Resources */,
+				2D5C0DF930E1DFFC00AF9533 /* background_scripts in Resources */,
+				2D5C0DF430E1DFFC00AF9533 /* icons in Resources */,
+				2D5C0DF830E1DFFC00AF9533 /* content_scripts in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2D5C0DBB30E1DFFB00AF9533 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2D5C0DCF30E1DFFB00AF9533 /* ViewController.swift in Sources */,
+				2D5C0DC330E1DFFB00AF9533 /* AppDelegate.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2D5C0DD630E1DFFC00AF9533 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2D5C0DE030E1DFFC00AF9533 /* SafariWebExtensionHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2D5C0DDD30E1DFFC00AF9533 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2D5C0DD930E1DFFC00AF9533 /* Vimpala Extension */;
+			targetProxy = 2D5C0DDC30E1DFFC00AF9533 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		2D5C0DC530E1DFFB00AF9533 /* Main.html */ = {
+			isa = PBXVariantGroup;
+			children = (
+				2D5C0DC630E1DFFB00AF9533 /* Base */,
+			);
+			name = Main.html;
+			sourceTree = "<group>";
+		};
+		2D5C0DD030E1DFFB00AF9533 /* Main.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				2D5C0DD130E1DFFB00AF9533 /* Base */,
+			);
+			name = Main.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		2D5C0DE230E1DFFC00AF9533 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		2D5C0DE330E1DFFC00AF9533 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		2D5C0DE530E1DFFC00AF9533 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = S3D65269TF;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Vimpala Extension/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Vimpala Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.appxiomatic.vimpala.Extension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		2D5C0DE630E1DFFC00AF9533 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = S3D65269TF;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Vimpala Extension/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Vimpala Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.appxiomatic.vimpala.Extension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		2D5C0DE930E1DFFC00AF9533 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = S3D65269TF;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Vimpala/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Vimpala;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSMainStoryboardFile = Main;
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.appxiomatic.vimpala;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		2D5C0DEA30E1DFFC00AF9533 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = S3D65269TF;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Vimpala/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Vimpala;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSMainStoryboardFile = Main;
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.appxiomatic.vimpala;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2D5C0DBA30E1DFFB00AF9533 /* Build configuration list for PBXProject "Vimpala" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2D5C0DE230E1DFFC00AF9533 /* Debug */,
+				2D5C0DE330E1DFFC00AF9533 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		2D5C0DE430E1DFFC00AF9533 /* Build configuration list for PBXNativeTarget "Vimpala Extension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2D5C0DE530E1DFFC00AF9533 /* Debug */,
+				2D5C0DE630E1DFFC00AF9533 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		2D5C0DE830E1DFFC00AF9533 /* Build configuration list for PBXNativeTarget "Vimpala" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2D5C0DE930E1DFFC00AF9533 /* Debug */,
+				2D5C0DEA30E1DFFC00AF9533 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 2D5C0DB730E1DFFB00AF9533 /* Project object */;
+}

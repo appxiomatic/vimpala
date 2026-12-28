@@ -1,0 +1,8 @@
+{
+  "name": "vimpala",
+  "private": true,
+  "scripts": {
+    "test": "npx --yes deno@2 run --allow-read --allow-env tests/run.js",
+    "test:webkit": "tests/webkit/run.sh"
+  }
+}

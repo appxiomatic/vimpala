@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" type="text/css" href="options.css">
+    <link rel="stylesheet" type="text/css" href="action.css">
+    <link rel="stylesheet" type="text/css" href="../content_scripts/vimium.css">
+    <script src="action.js" type="module"></script>
+  </head>
+
+  <body class="vimium-body">
+    <div id="not-enabled-error" style="display: none">
+      <h1>
+        Vimpala is not running on this page.
+      </h1>
+      <p>
+        Safari asks before it lets an extension work on a website. To use Vimpala everywhere, open
+        Safari &gt; Settings &gt; Extensions &gt; Vimpala, and choose "Always Allow on Every Website".
+        Then reload the page.
+      </p>
+      <p>
+        Extensions never run on some pages, like Safari's Start Page.
+      </p>
+    </div>
+
+    <div id="dialog-body">
+      <div>
+        <span id="how-many-enabled">All</span> Vimpala keys are enabled on this page.
+      </div>
+
+      <div id="add-first-rule-container">
+        <button id="add-first-rule">Exclude Vimpala keys on this page</button>
+      </div>
+
+      <div id="exclusions-container" style="display: none">
+        <div id="exclusion-scroll-box">
+          <table id="exclusion-rules">
+            <thead>
+              <tr>
+                <td>
+                  <span class="exclusion-header-text">Patterns matching the current page</span>
+                </td>
+                <td><span class="exclusion-header-text">Keys to exclude</span></td>
+              </tr>
+            </thead>
+          </table>
+        </div>
+
+        <button id="exclusion-add-button">Add rule</button>
+      </div>
+    </div>
+
+    <footer>
+      <div class="options-message">
+        See all exclusion rules on the <a id="optionsLink" target="_blank">Options</a> page.
+      </div>
+      <div>
+        <button id="cancel">Cancel</button>
+        <button id="save" disabled="true">No changes</button>
+      </div>
+    </footer>
+
+    <template id="exclusion-rule-template">
+      <tr class="rule">
+        <td>
+          <input type="text" name="pattern" spellcheck="false" placeholder="URL pattern" />
+          <div class="validationMessage"></div>
+        </td>
+        <td>
+          <input type="text" name="passKeys" spellcheck="false" placeholder="All" />
+        </td>
+        <td>
+          <input type="button" class="remove" value="&#x2716;" />
+        </td>
+      </tr>
+    </template>
+  </body>
+</html>
