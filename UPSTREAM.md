@@ -21,6 +21,8 @@ separate files where possible. To see what changed upstream since:
 - In a cross-origin iframe, such as the Vomnibar and the HUD, `focus()` does nothing until the user has
   interacted with the iframe. Placing the caret in a contenteditable element works, but not in an `<input>`. See
   `DomUtils.focusWhenShown`.
+- An iframe which is loaded with `display: none` while the page is zoomed is drawn with the zoom applied twice. So
+  the UI's iframes are hidden with `visibility: hidden`. See `vimium.css`.
 - Moving the focus to another frame clears the selection. See `HUD.hideFindMode`.
 - Right after the extension is turned on, messages from a page can get no response. See `initializeFrame`.
 - After `history.pushState`, `sender.tab.url` can be out of date, so the page sends its URL. There is no

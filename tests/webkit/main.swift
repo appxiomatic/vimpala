@@ -233,6 +233,20 @@ func allTests() -> [(String, (Harness) async throws -> Void)] {[
         try await h.press("?")
         try await h.waitUntil("the help dialog is shown") { try await h.isShowing("vimium-help-dialog-frame") }
     }),
+    ("covers the whole window with the help dialog when the page is zoomed", { h in
+        // The help dialog dims the page. Check that by looking at the bottom right corner.
+        func cornerBrightness() async throws -> CGFloat {
+            let image = try await h.browser.active.webView.takeSnapshot(configuration: nil)
+            let bitmap = NSBitmapImageRep(data: image.tiffRepresentation!)!
+            return bitmap.colorAt(x: bitmap.pixelsWide - 40, y: bitmap.pixelsHigh - 40)!
+                .usingColorSpace(.deviceRGB)!.brightnessComponent
+        }
+        h.browser.active.webView.pageZoom = 0.75
+        try await Task.sleep(for: .milliseconds(200))
+        try h.expect(try await cornerBrightness() > 0.9, "The page should be white at first")
+        try await h.press("?")
+        try await h.waitUntil("the corner is dimmed") { try await cornerBrightness() < 0.7 }
+    }),
     ("opens the new tab page with t, showing the Vomnibar", { h in
         try await h.press("t")
         try await h.waitUntil("the new tab page opens") { h.browser.active.webView.url?.lastPathComponent == "new_tab.html" }

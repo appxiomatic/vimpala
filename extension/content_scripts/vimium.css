@@ -238,12 +238,14 @@ div.vimium-flash {
 }
 
 /* UIComponent CSS */
+/* Don't use "display: none". If an iframe is loaded that way while the page is zoomed, then WebKit
+ * applies the zoom to it twice once it's shown. */
 iframe.vimium-ui-component-hidden {
-  display: none;
+  visibility: hidden;
 }
 
 iframe.vimium-ui-component-visible {
-  display: block;
+  visibility: visible;
   color-scheme: light dark;
 }
 
