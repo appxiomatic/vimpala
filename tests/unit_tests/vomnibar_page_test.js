@@ -103,6 +103,30 @@ context("vomnibar page", () => {
     assert.equal("example", query);
   });
 
+  should("put text typed into the page before text typed into the input", async () => {
+    await vomnibarPage.activate({ typedText: "qu" });
+    ui.input.value += "fox";
+    await ui.insertTextTypedInPage("ick");
+    await ui.insertTextTypedInPage(" ");
+    assert.equal("quick fox", ui.input.value);
+  });
+
+  should("recognize a search engine's keyword in text typed into the page", async () => {
+    await vomnibarPage.activate();
+    userSearchEngines.set("e: https://www.example.com/search?q=%s Example");
+    for (const key of "e hello") {
+      await ui.insertTextTypedInPage(key);
+    }
+    assert.equal("e", ui.activeUserSearchEngine.keyword);
+    assert.equal("hello", ui.input.value);
+  });
+
+  should("accept input only once its initial text is set", async () => {
+    let value = null;
+    await vomnibarPage.activate({ query: "a", typedText: "b" }, () => value = ui.input.value);
+    assert.equal("ab", value);
+  });
+
   // This test covers #4396.
   should("not treat javascript keywords as user-defined search engines", () => {
     ui.setQuery("constructor "); // "constructor" is a built-in JS property

@@ -3,6 +3,8 @@
 //
 const Vomnibar = {
   vomnibarUI: null,
+  // Captures the keys typed into the page before the Vomnibar's input has the focus.
+  keyBuffer: null,
 
   // sourceFrameId here (and below) is the ID of the frame from which this request originates, which
   // may be different from the current frame.
@@ -52,7 +54,11 @@ const Vomnibar = {
   init() {
     if (!this.vomnibarUI) {
       this.vomnibarUI = new UIComponent();
-      this.vomnibarUI.load("pages/vomnibar_page.html", "vomnibar-frame");
+      this.vomnibarUI.load("pages/vomnibar_page.html", "vomnibar-frame", ({ data }) => {
+        if (data.name == "inputFocused") {
+          this.keyBuffer?.exit();
+        }
+      });
     }
   },
 
@@ -73,17 +79,27 @@ const Vomnibar = {
     // Vomnibar's first use in a page, that takes long enough that a quick typist's first few keys
     // are lost, or run as Vimium commands. E.g. typing "w hello" would search for "ello" with the
     // default search engine, rather than for "hello" with the "w" search engine. So we capture
-    // the text typed while the Vomnibar is loading, and pass it on.
+    // the text typed until the Vomnibar's input has the focus, and pass it on.
     let typedText = "";
     let wasCancelled = false;
-    const keyBuffer = new Mode();
+    let isShown = false;
+    this.keyBuffer?.exit();
+    const keyBuffer = this.keyBuffer = new Mode();
     keyBuffer.init({
       name: "vomnibar/buffer-keys-while-loading",
       keydown: (event) => {
         if (KeyboardUtils.isEscape(event)) {
           wasCancelled = true;
+          if (isShown) {
+            keyBuffer.exit();
+            this.vomnibarUI.hide();
+          }
         } else if (event.key.length == 1 && !event.ctrlKey && !event.metaKey) {
-          typedText += event.key;
+          if (isShown) {
+            this.vomnibarUI.postMessage({ name: "typeText", text: event.key });
+          } else {
+            typedText += event.key;
+          }
         }
         return handlerStack.suppressEvent;
       },
@@ -91,11 +107,12 @@ const Vomnibar = {
       keyup: () => handlerStack.suppressEvent,
     });
     await this.vomnibarUI.iframePort;
-    keyBuffer.exit();
     if (wasCancelled) {
+      keyBuffer.exit();
       return;
     }
 
+    isShown = true;
     this.vomnibarUI.show(
       Object.assign(vomnibarShowOptions, { name: "activate", typedText }),
       { sourceFrameId, focus: true },

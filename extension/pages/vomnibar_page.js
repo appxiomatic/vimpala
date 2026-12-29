@@ -23,7 +23,8 @@ export function reset() {
   ui = null;
 }
 
-export async function activate(options) {
+// - onReadyForInput: optional; called once the input has its initial text. Text typed into it earlier would be lost.
+export async function activate(options, onReadyForInput) {
   Utils.assertType(VomnibarShowOptions, options || {});
   await Settings.onLoaded();
   userSearchEngines.set(Settings.get("searchEngines"));
@@ -49,15 +50,12 @@ export async function activate(options) {
   ui.setQuery(options.query);
   ui.setPrefixCount(options.prefixCount);
   ui.setActiveUserSearchEngine(userSearchEngines.keywordToEngine[options.keyword]);
-  if (options.typedText) {
-    ui.input.value += options.typedText;
-    // onInput calls update().
-    await ui.onInput();
-    return;
-  }
+  ui.typedInPageEnd = ui.input.value.length;
+  const updated = options.typedText ? ui.insertTextTypedInPage(options.typedText) : ui.update();
+  onReadyForInput?.();
   // Use await here for vomnibar_test.js, so that this page doesn't get unloaded while a test is
   // running.
-  await ui.update();
+  await updated;
 }
 
 class VomnibarUI {
@@ -77,6 +75,19 @@ class VomnibarUI {
   setQuery(query) {
     this.input.value = query;
   }
+
+  // Inserts text which the user typed into the page before this input had the focus. It came before anything typed
+  // here, so it goes first, after any text inserted this way earlier.
+  insertTextTypedInPage(text) {
+    const value = this.input.value;
+    const typedHere = value.slice(this.typedInPageEnd);
+    this.input.value = value.slice(0, this.typedInPageEnd) + text + typedHere;
+    // onInput calls update(). It can also remove a search engine's keyword from the input.
+    const updated = this.onInput();
+    this.typedInPageEnd = Math.max(0, this.input.value.length - typedHere.length);
+    return updated;
+  }
+
   setActiveUserSearchEngine(userSearchEngine) {
     this.activeUserSearchEngine = userSearchEngine;
   }
@@ -139,6 +150,7 @@ class VomnibarUI {
     this.selection = this.initialSelectionValue;
     this.seenTabToOpenCompletionList = false;
     this.lastRequestId = null;
+    this.typedInPageEnd = 0;
   }
 
   updateSelection() {
@@ -496,7 +508,20 @@ class VomnibarUI {
   }
 }
 
+// Focuses the input, and tells the page once keys go there rather than to the page. This gives up after a while, so
+// that the page doesn't hold on to the user's keys.
+async function focusInput() {
+  await DomUtils.focusWhenShown(document.querySelector("#vomnibar-input"));
+  // The input can be this document's active element before the iframe has the focus.
+  const deadline = Date.now() + 1000;
+  while (!document.hasFocus() && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  UIComponentMessenger.postMessage({ name: "inputFocused" });
+}
+
 function init() {
+  let readyForInput = Promise.resolve();
   UIComponentMessenger.init();
   UIComponentMessenger.registerHandler(function (event) {
     switch (event.data.name) {
@@ -509,10 +534,13 @@ function init() {
       case "activate": {
         const options = Object.assign({}, event.data);
         delete options.name;
-        activate(options);
-        DomUtils.focusWhenShown(document.querySelector("#vomnibar-input"));
+        readyForInput = new Promise((resolve) => activate(options, resolve));
+        readyForInput.then(focusInput);
         break;
       }
+      case "typeText":
+        readyForInput.then(() => ui.insertTextTypedInPage(event.data.text));
+        break;
       default:
         Utils.assert(false, "Unrecognized message type.", event.data);
     }
