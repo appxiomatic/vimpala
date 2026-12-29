@@ -70,9 +70,8 @@ settings.
 
 ## Releasing
 
-Pushing a tag such as `v1.0.0` makes GitHub Actions build the notarized zip file and attach it to a draft release.
-The tag must match the version in the Xcode project. `scripts/release.sh` builds the same file on your Mac.
-`app-store/` has the App Store's listing and export options.
+Pushing a tag such as `v1.0.0` makes GitHub Actions build the notarized zip file and attach it to a draft release. See
+[AGENTS.md](AGENTS.md#releasing) for the steps, the secrets, and what to do when it fails.
 
 ## Renaming
 
