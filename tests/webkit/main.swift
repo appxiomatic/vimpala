@@ -132,7 +132,9 @@ func allTests() -> [(String, (Harness) async throws -> Void)] {[
     ("lets the user type in inputs, and leaves with Escape", { h in
         try await h.js("document.querySelector('#input').focus()")
         try await h.press("jfx")
-        try h.expect((try await h.js("document.querySelector('#input').value") as? String) == "jfx", "Keys were taken")
+        try await h.waitUntil("the input has every key") {
+            try await h.js("document.querySelector('#input').value") as? String == "jfx"
+        }
         try await h.press("\u{1b}")
         try await h.waitUntil("the input loses focus") { try await h.js("document.activeElement.tagName") as? String == "BODY" }
     }),
@@ -140,7 +142,7 @@ func allTests() -> [(String, (Harness) async throws -> Void)] {[
         try await h.press("i")
         try await h.waitUntil("the HUD is shown") { try await h.isShowing("vimium-hud-frame") }
         try await h.press("j")
-        try h.expect((try await h.js("keys.join()") as? String) == "j", "The page should see j")
+        try await h.waitUntil("the page sees j") { try await h.js("keys.join()") as? String == "j" }
         try h.expect((try await h.js("scrollY") as? Double) == 0, "j should not scroll")
     }),
     ("finds text with /", { h in
@@ -149,6 +151,10 @@ func allTests() -> [(String, (Harness) async throws -> Void)] {[
         try await Task.sleep(for: .milliseconds(300))
         try await h.press("brown")
         try await h.press("\r")
+        // The match is already selected while typing, so also wait until Enter has moved the focus back to the page.
+        try await h.waitUntil("the find bar loses the focus") {
+            try await h.js("document.activeElement === document.body") as? Bool == true
+        }
         try await h.waitUntil("the caret is at the match") {
             try await h.js("getSelection().anchorNode?.data.slice(getSelection().anchorOffset).startsWith('brown')") as? Bool == true
         }
@@ -292,7 +298,7 @@ func allTests() -> [(String, (Harness) async throws -> Void)] {[
         try await h.js("history.pushState({}, '', '/excluded')")
         try await Task.sleep(for: .milliseconds(500))
         try await h.press("j")
-        try h.expect((try await h.js("keys.join()") as? String) == "j", "Keys should go to an excluded page")
+        try await h.waitUntil("the excluded page sees j") { try await h.js("keys.join()") as? String == "j" }
         try await h.js("history.pushState({}, '', '/index.html')")
         try await Task.sleep(for: .milliseconds(500))
         try await h.press("j")
