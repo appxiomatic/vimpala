@@ -1,0 +1,87 @@
+# Builds the notarized zip file. For a tag such as v1.0.0, also attaches it to a draft release, to be published by hand.
+# Run by hand, it only checks that building and notarizing work, and keeps nothing: anyone can download a public
+# repository's artifacts.
+#
+# The secrets belong in the "release" environment, not the repository, where any branch's workflow could read them.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  release:
+    needs: test
+    environment: release
+    permissions:
+      contents: write
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check that the tag matches the version
+        if: github.ref_type == 'tag'
+        run: |
+          grep -qF "MARKETING_VERSION = ${GITHUB_REF_NAME#v};" xcode/Vimpala/Vimpala.xcodeproj/project.pbxproj ||
+            { echo "::error::The project's version isn't ${GITHUB_REF_NAME#v}"; exit 1; }
+
+      - name: Import the certificate
+        env:
+          P12: ${{ secrets.DEVELOPER_ID_P12 }}
+          P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+        run: |
+          keychain=$RUNNER_TEMP/signing.keychain-db
+          password=$(openssl rand -hex 24)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 7200 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          base64 --decode <<< "$P12" > "$RUNNER_TEMP/certificate.p12"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -f pkcs12 -P "$P12_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/certificate.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          security find-identity -v -p codesigning "$keychain" | grep "Developer ID Application"
+
+      - name: Build and notarize
+        env:
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+        run: |
+          export APPLE_API_KEY_PATH=$RUNNER_TEMP/api-key.p8
+          trap 'rm -f "$APPLE_API_KEY_PATH"' EXIT
+          (umask 077; printf '%s\n' "$APPLE_API_KEY" > "$APPLE_API_KEY_PATH")
+          env -u APPLE_API_KEY scripts/release.sh
+
+      - name: Delete the certificate
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/certificate.p12"
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
+
+      - name: Attach it to a draft release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag=$GITHUB_REF_NAME
+          draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2> /dev/null || echo none)
+          case $draft in
+            none) gh release create "$tag" build/release/*.zip --draft --verify-tag --title "Vimpala ${tag#v}" --generate-notes ;;
+            true) gh release upload "$tag" build/release/*.zip --clobber ;;
+            *) echo "::error::$tag is already published"; exit 1 ;;
+          esac

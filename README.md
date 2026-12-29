@@ -16,7 +16,20 @@ Press `?` on any page for the list of commands. The essentials:
 | `yy` `p` `P` | copy this URL, open the copied one |
 | `i` `Esc` | enter and leave insert mode |
 
-## Running it
+## Installing
+
+Requires macOS 14 and Safari 18.4.
+
+1. Download the zip file from the [latest release](https://github.com/appxiomatic/vimpala/releases/latest), and
+   open it.
+2. Move Vimpala to your Applications folder, and open it from there.
+3. Click the button in its window to open Safari's settings. Turn on the extension, and allow it on every website.
+4. Reload any pages which were already open.
+
+The download is signed by Appxiomatic LLC and notarized by Apple. It doesn't update itself. To update, quit
+Safari and replace the app with the new version.
+
+## Building it
 
 Requires macOS 14, Safari 18.4 and Xcode.
 
@@ -45,6 +58,8 @@ See [Support](SUPPORT.md) and the [privacy policy](PRIVACY.md).
 
 ## Tests
 
+GitHub Actions runs both kinds for every pull request, every push to `main`, and every release.
+
 - `npm test` runs the unit tests. This needs Node.js, which downloads Deno.
 - `npm run test:webkit` presses real keys in real pages, with the extension running in WebKit. It uses its own
   small browser and clipboard, so it doesn't affect your Safari. This needs macOS 15.4 and Xcode.
@@ -52,6 +67,12 @@ See [Support](SUPPORT.md) and the [privacy policy](PRIVACY.md).
 
 The second kind can't cover what belongs to Safari itself: its permission prompts, its popup blocker, and its
 settings.
+
+## Releasing
+
+Pushing a tag such as `v1.0.0` makes GitHub Actions build the notarized zip file and attach it to a draft release.
+The tag must match the version in the Xcode project. `scripts/release.sh` builds the same file on your Mac.
+`app-store/` has the App Store's listing and export options.
 
 ## Renaming
 

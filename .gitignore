@@ -3,3 +3,12 @@ node_modules/
 DerivedData/
 xcuserdata/
 .DS_Store
+
+# Signing keys and certificates
+*.p8
+*.p12
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+.env*
