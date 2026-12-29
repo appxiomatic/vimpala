@@ -17,11 +17,17 @@ concurrency:
   group: release-${{ github.ref }}
 
 jobs:
-  test:
-    uses: ./.github/workflows/test.yml
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm test
 
   release:
-    needs: test
+    needs: unit
     environment: release
     permissions:
       contents: write
@@ -37,6 +43,10 @@ jobs:
         run: |
           grep -qF "MARKETING_VERSION = ${GITHUB_REF_NAME#v};" xcode/Vimpala/Vimpala.xcodeproj/project.pbxproj ||
             { echo "::error::The project's version isn't ${GITHUB_REF_NAME#v}"; exit 1; }
+
+      # In this job, because GitHub is often short of Macs, and another job would need another one. This must stay before
+      # the steps which use secrets.
+      - run: npm run test:webkit
 
       - name: Import the certificate
         env:
