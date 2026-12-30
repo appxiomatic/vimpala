@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f7c98b" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f1531" media="(prefers-color-scheme: dark)">
+    <title>Vimpala: browse Safari from the keyboard</title>
+    <meta name="description" content="A free and open source Safari extension for the Mac. Scroll, open links, switch tabs and search without the mouse.">
+    <meta property="og:title" content="Vimpala">
+    <meta property="og:description" content="Leap through Safari, without the mouse.">
+    <meta property="og:url" content="https://vimpala.app/">
+    <meta property="og:image" content="https://vimpala.app/images/icon.png">
+    <link rel="canonical" href="https://vimpala.app/">
+    <link rel="icon" href="images/favicon.png">
+    <link rel="apple-touch-icon" href="images/icon.png">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+  </head>
+
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="acacia" viewBox="0 0 200 160">
+        <path d="M97 160C100 120 98 100 78 70M101 124C108 100 122 84 136 66M98 100C98 84 104 72 106 58" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" />
+        <path fill="currentColor" d="M8 62C14 44 42 42 56 36 76 22 118 20 136 32 156 34 186 42 192 60 170 70 140 64 118 68 88 72 34 74 8 62z" />
+      </symbol>
+      <symbol id="github" viewBox="0 0 16 16">
+        <path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.11 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.19c0 .21.15.46.55.38A8 8 0 0 0 8 0z" />
+      </symbol>
+    </svg>
+
+    <div id="scene" aria-hidden="true">
+      <div id="stars"></div>
+      <div id="shooting-star"></div>
+      <div id="sun"></div>
+      <div class="cloud"></div>
+      <div class="cloud"></div>
+      <svg class="hill" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice">
+        <path fill="var(--hill-1)" d="M0 210C180 130 330 170 520 190 740 214 860 110 1080 140 1240 160 1340 190 1440 170V420H0z" />
+      </svg>
+      <!-- A herd passes by, now and then. The script adds more impalas like this one. -->
+      <div id="herd">
+        <svg viewBox="0 0 200 150" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <g class="hind far">
+            <path d="M47 64C57 58 71 65 69 77 66 90 57 98 53 109L48 108C46 94 39 75 47 64z" fill="currentColor" stroke-width="1" />
+            <path class="shin" d="M50.5 107L56 143 61 145" stroke-width="4.2" />
+          </g>
+          <g class="fore far">
+            <path d="M117 70C121 65 132 66 134 73 133 88 130 97 129 106L125 106C123 96 116 83 117 70z" fill="currentColor" stroke-width="1" />
+            <path class="shin" d="M127 105L126.5 143 131.5 145" stroke-width="4.2" />
+          </g>
+          <path d="M145 18C134 12 131 2 136-7 140-13 139-20 133-26M152 17C142 11 140 1 145-8 149-14 148-21 142-27" stroke-width="3.2" />
+          <path d="M44 62C36 60 31 54 31 46" stroke-width="4" />
+          <path fill="currentColor" stroke="none" d="M41 69C42 57 56 53 74 55 92 57 106 56 118 49 127 43 134 31 141 20 146 13 156 11 163 15L181 27C185 30 183 35 178 35L162 34C155 40 152 50 148 62 143 76 134 82 121 81 105 80 92 74 77 77 62 82 41 83 41 69zM142 23C132 24 124 20 121 13 130 11 140 14 146 19z" />
+          <g class="hind">
+            <path d="M47 64C57 58 71 65 69 77 66 90 57 98 53 109L48 108C46 94 39 75 47 64z" fill="currentColor" stroke-width="1" />
+            <path class="shin" d="M50.5 107L56 143 61 145" stroke-width="4.2" />
+          </g>
+          <g class="fore">
+            <path d="M117 70C121 65 132 66 134 73 133 88 130 97 129 106L125 106C123 96 116 83 117 70z" fill="currentColor" stroke-width="1" />
+            <path class="shin" d="M127 105L126.5 143 131.5 145" stroke-width="4.2" />
+          </g>
+        </svg>
+      </div>
+      <svg class="hill" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice">
+        <path fill="var(--hill-2)" d="M0 280C220 220 420 262 660 270 900 278 1120 214 1440 262V420H0z" />
+        <g color="var(--tree)">
+          <use href="#acacia" x="1050" y="118" width="190" height="152" />
+          <use href="#acacia" x="200" y="172" width="110" height="88" />
+        </g>
+      </svg>
+      <svg class="hill" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice">
+        <path fill="var(--hill-3)" d="M0 344C260 292 520 340 800 336 1060 332 1240 300 1440 330V420H0z" />
+      </svg>
+    </div>
+
+    <nav class="glass" aria-label="Main">
+      <a class="brand" href="#top"><img src="images/icon.png" width="28" height="28" alt="">Vimpala</a>
+      <a href="#videos">See it</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/appxiomatic/vimpala"><svg width="17" height="17" aria-hidden="true"><use href="#github" /></svg><span>GitHub</span></a>
+    </nav>
+
+    <header id="top">
+      <div id="intro">
+        <img id="icon" src="images/icon.png" width="128" height="128" alt="">
+        <h1>Leap through Safari</h1>
+        <p>Scroll, open links, switch tabs and search from the keyboard. Your mouse can take a nap.</p>
+        <div class="actions">
+          <a class="button" data-download href="https://github.com/appxiomatic/vimpala/releases/latest">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v9M5 7.5l4 4 4-4M3 15.5h12" /></svg>
+            Download for Mac
+          </a>
+          <a class="badge glass" href="https://github.com/appxiomatic/vimpala">
+            <svg width="18" height="18" aria-hidden="true"><use href="#github" /></svg>
+            <span>Open source</span><span class="licence">MIT</span>
+          </a>
+        </div>
+        <p class="small"><span data-version></span>Free. For macOS 14 and Safari 18.4, or later.</p>
+      </div>
+
+      <button id="impala" type="button" aria-label="Surprise the bird">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <g fill="none" stroke="var(--far)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M70 118L63 146 69 184" />
+            <path d="M114 120L111 150 113 184" />
+          </g>
+          <path class="tail" d="M46 98C38 104 38 116 42 126" fill="none" stroke="var(--far)" stroke-width="5" stroke-linecap="round" />
+          <g fill="none" stroke="var(--coat)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M58 112L48 144 56 184" />
+            <path d="M126 116L126 150 129 184" />
+          </g>
+          <path fill="var(--coat)" d="M46 96C52 84 78 86 96 88 108 88 120 83 132 82 145 82 150 93 146 104 142 114 134 122 122 126 104 131 78 131 62 125 48 120 42 108 46 96z" />
+          <g class="neck">
+            <path fill="var(--coat)" d="M115 91C122 84 128 75 132 62 134 50 148 44 157 51L159 68C152 74 149 82 147 90 145 105 138 114 129 114 119 113 112 102 115 91z" />
+            <g class="head">
+              <g fill="none" stroke="var(--horn)" stroke-width="4.5" stroke-linecap="round">
+                <path d="M147 47C136 34 152 24 141 5" />
+                <path d="M153 47C144 34 162 26 154 7" />
+              </g>
+              <path fill="var(--coat)" d="M137 56C140 45 154 44 160 51L176 65C180 69 178 75 172 75L157 74C148 78 134 70 137 56z" />
+              <path class="ear" fill="var(--far)" d="M141 52C130 50 124 44 123 36 132 37 141 43 145 50z" />
+              <circle class="eye" cx="157" cy="59" r="2.8" fill="var(--horn)" />
+              <path fill="var(--horn)" d="M170 63c4 0 8 4 7 8-3 2-7-1-7-8z" />
+            </g>
+          </g>
+          <path fill="var(--belly)" d="M66 126C82 131 106 131 122 126 128 124 132 120 136 113 116 119 88 121 62 117 61 121 63 124 66 126z" />
+          <g class="grass" fill="none" stroke="var(--grass)" stroke-width="3" stroke-linecap="round">
+            <path d="M172 186C172 164 168 148 160 134M175 186C176 160 176 142 172 122M178 186C179 162 183 146 190 130M181 186C184 170 190 160 199 152M169 186C166 174 162 166 155 160" />
+          </g>
+          <!-- An oxpecker, along for the ride. Each group moves it in one direction, which makes its path round. -->
+          <g class="across"><g class="up"><g class="facing"><g class="bird">
+            <path class="feet" d="M80 87v-6M86 87v-6" stroke="var(--horn)" stroke-width="1.6" />
+            <g class="wing far"><path d="M89 70C88 61 81 53 69 49 67 52 67 55 69 58 67 60 68 63 71 65 70 68 72 71 76 73 81 77 88 76 89 70z" transform="translate(5 -1)" /></g>
+            <path fill="var(--bird)" d="M66 80C66 71 73 65 80 62 80 54 85 50 91 50 97 50 101 54 101 60 101 66 97 70 96 75 93 84 81 85 74 82L60 88z" />
+            <path class="beak" fill="#c23420" d="M98.5 62C101 62 103.5 62.5 105 63 103 65 100.5 65.5 98 65z" />
+            <path fill="#ee5a3c" d="M99.5 57.5C103 57.5 106 60 107 63 104 63.5 101 63.5 98.5 63z" />
+            <ellipse cx="89.5" cy="66" rx="2.6" ry="1.7" fill="#f08a6c" opacity="0.6" />
+            <g class="gaze">
+              <circle cx="93" cy="59" r="4.2" fill="#ffd25e" /><circle class="pupil" cx="93.4" cy="59" r="3" fill="#2b1a12" />
+              <circle cx="94.5" cy="57.8" r="1.1" fill="#fff" />
+            </g>
+            <path class="alarm" d="M82 45L78 38M92 43V35M102 46L107 39" fill="none" stroke="#e5532f" stroke-width="2.8" stroke-linecap="round" />
+            <path class="folded" fill="var(--wing)" d="M86 69C79 66 71 71 63 84 73 84 86 81 86 69z" />
+            <g class="wing"><path d="M89 70C88 61 81 53 69 49 67 52 67 55 69 58 67 60 68 63 71 65 70 68 72 71 76 73 81 77 88 76 89 70z" /></g>
+          </g></g></g></g>
+          <path class="feather" fill="var(--wing)" d="M66 66C70 60 77 59 82 61 79 67 72 69 66 66z" />
+        </svg>
+      </button>
+    </header>
+
+    <main>
+      <section class="lead reveal">
+        <h2>Your fingers already know the way</h2>
+        <ul class="keys">
+          <li><kbd>j</kbd><b>Scroll</b></li>
+          <li><kbd>f</kbd><b>Open a link</b></li>
+          <li><kbd>o</kbd><b>Go anywhere</b></li>
+          <li><kbd>?</kbd><b>See every key</b></li>
+        </ul>
+        <p>New to Vim's keys? A two&#8209;minute tour teaches you.</p>
+      </section>
+
+      <div id="videos">
+        <article class="reveal">
+          <div class="video" data-video="links"></div>
+          <h3><kbd>f</kbd> Leap to any link</h3>
+          <p>Every link gets a label. Type it, and you're there.</p>
+          <ul class="legend">
+            <li><kbd>F</kbd> in a new tab</li>
+            <li><kbd>H</kbd> go back</li>
+          </ul>
+        </article>
+        <article class="reveal">
+          <div class="video" data-video="scroll"></div>
+          <h3><kbd>j</kbd><kbd>k</kbd> Roam the page</h3>
+          <p>Stroll, stride or jump.</p>
+          <ul class="legend">
+            <li><kbd>d</kbd><kbd>u</kbd> half a page</li>
+            <li><kbd>gg</kbd><kbd>G</kbd> start and end</li>
+          </ul>
+        </article>
+        <article class="reveal">
+          <div class="video" data-video="vomnibar"></div>
+          <h3><kbd>o</kbd> One field for everything</h3>
+          <p>Addresses, searches and open tabs.</p>
+          <ul class="legend">
+            <li><kbd>O</kbd> in a new tab</li>
+            <li><kbd>T</kbd> only your tabs</li>
+          </ul>
+        </article>
+        <article class="reveal">
+          <div class="video" data-video="find"></div>
+          <h3><kbd>/</kbd> Spot anything</h3>
+          <p>Find text as you type.</p>
+          <ul class="legend">
+            <li><kbd>n</kbd> next match</li>
+            <li><kbd>N</kbd> previous</li>
+          </ul>
+        </article>
+      </div>
+
+      <section class="photo reveal">
+        <img src="images/impala-oxpecker.jpg" width="1280" height="853" loading="lazy" alt="An impala with its nose in the air, and a red-billed bird standing on its head.">
+        <div>
+          <h2>Good company</h2>
+          <dl>
+            <dt>Private</dt><dd>No tracking, accounts or servers of ours</dd>
+            <dt>Polite</dt><dd>Turn it off on any website</dd>
+            <dt>Colorful</dt><dd>Ten themes, by day and by night</dd>
+          </dl>
+        </div>
+      </section>
+
+      <section id="install" class="reveal">
+        <h2>Three hops to install</h2>
+        <ol>
+          <li>
+            <h3>Download</h3>
+            <ul>
+              <li>Open the zip file</li>
+              <li>Move Vimpala to Applications</li>
+            </ul>
+          </li>
+          <li>
+            <h3>Turn it on</h3>
+            <ul>
+              <li>Open Vimpala</li>
+              <li>Turn it on in Safari's settings</li>
+              <li>Allow it on every website</li>
+            </ul>
+          </li>
+          <li>
+            <h3>Leap</h3>
+            <ul>
+              <li>Reload your open pages</li>
+              <li>Press <kbd>f</kbd></li>
+            </ul>
+          </li>
+        </ol>
+        <a class="button" data-download href="https://github.com/appxiomatic/vimpala/releases/latest">Download for Mac</a>
+      </section>
+
+      <section class="thanks reveal">
+        <h2>Standing on kind shoulders</h2>
+        <p>
+          Inspired by <a href="https://github.com/philc/vimium">Vimium</a>, by Phil Crosby, Ilya Sukhar and many
+          contributors, Vimpala began as a fork and was heavily adapted to Apple's design guidelines, to work flawlessly in
+          Safari.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        <a href="https://github.com/appxiomatic/vimpala">Source code</a>
+        <a href="https://github.com/appxiomatic/vimpala/blob/main/SUPPORT.md">Support</a>
+        <a href="https://github.com/appxiomatic/vimpala/blob/main/PRIVACY.md">Privacy</a>
+      </p>
+      <p>
+        <a href="https://commons.wikimedia.org/wiki/File:Red-billed_oxpecker_(Buphagus_erythrorhynchus)_on_impala_(Aepyceros_melampus).jpg">Photo</a>
+        by Charles J. Sharp, resized and cropped, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+        Safari and macOS are trademarks of Apple Inc.
+      </p>
+      <p>© 2026 Appxiomatic LLC</p>
+    </footer>
+  </body>
+</html>

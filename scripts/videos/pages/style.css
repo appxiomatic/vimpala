@@ -1,0 +1,22 @@
+:root { color-scheme: light dark; --bg: #fffaf1; --text: #35241a; --muted: #76594a; --link: #a34a0b; --side: #f6ead6;
+  --sky: linear-gradient(#f3b36b, #fbdca8); --sun: #fff6dc; --far: #dd9a52; --near: #b8733a; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1b1729; --text: #f5eadc; --muted: #bcaeb8; --link: #ffb566;
+  --side: #2a2440; --sky: linear-gradient(#0f1531, #593c5c); --sun: #f6f1dc; --far: #2c2340; --near: #120f20; } }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 system-ui; }
+header { position: relative; height: 190px; overflow: hidden; background: var(--sky); }
+header::before, header::after { content: ""; position: absolute; border-radius: 50%; }
+header::before { right: 190px; top: 46px; width: 84px; height: 84px; background: var(--sun); box-shadow: 0 0 60px 20px rgb(255 240 200 / .35); }
+header::after { inset: auto -10% -90px; height: 140px; background: var(--near); }
+header i { position: absolute; inset: auto 30% -70px -20%; height: 140px; border-radius: 50%; background: var(--far); }
+nav { position: relative; display: flex; gap: 30px; padding: 20px 56px; font-weight: 600; }
+nav b { margin-right: auto; font-size: 19px; }
+nav a { color: inherit; text-decoration: none; }
+main { display: grid; grid-template-columns: 1fr 230px; gap: 48px; padding: 28px 56px 60px; }
+h1 { margin: 0 0 6px; font: 700 36px/1.1 ui-serif, serif; }
+h2 { margin: 26px 0 8px; font: 700 23px/1.2 ui-serif, serif; }
+aside { align-self: start; padding: 20px 22px; border-radius: 16px; background: var(--side); }
+aside h2 { margin: 0 0 8px; font-size: 19px; }
+aside a { display: block; margin: 8px 0; }
+p { margin: 0 0 14px; }
+a { color: var(--link); }
+.by { color: var(--muted); }

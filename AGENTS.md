@@ -7,7 +7,10 @@ using it, and [UPSTREAM.md](UPSTREAM.md) how it differs from Vimium, and WebKit'
 - `extension/`: the extension. The Xcode project uses these files directly.
 - `xcode/`: the app, and the native code for the clipboard.
 - `tests/`: the unit tests, and the WebKit tests in `tests/webkit/`.
-- `scripts/`: building releases, on this Mac. `.github/workflows/`: running the tests on GitHub.
+- `scripts/`: building releases, on this Mac. `.github/workflows/`: running the tests on GitHub, and
+  publishing the website.
+- `website/`: the website, https://vimpala.app. Pushing a change to `main` publishes it. Plain files, without a build step. `scripts/videos/record.sh` records its videos, with real keys in
+  the real extension. Record them again when the design changes.
 - `app-store/`: the App Store's listing.
 
 ## Tests

@@ -1,0 +1,1589 @@
+/* A savanna, by day in light mode and by night in dark mode. The colors are those of the extension's tutorial. */
+
+:root {
+  --sky: linear-gradient(#f7c98b, #fbe0b4 45%, #fdf0d8);
+  --sun: radial-gradient(circle, #fff8e1 0 32%, rgba(255, 220, 140, 0.55) 34%, transparent 70%);
+  --hill-1: #eebb78;
+  --hill-2: #dd9a52;
+  --hill-3: #b8733a;
+  --tree: #7d4a26;
+  --herd: #a4622f;
+  --card: rgba(255, 252, 246, 0.95);
+  --text: #35241a;
+  --secondary-text: #6d5041;
+  --line: rgba(90, 50, 20, 0.14);
+  --key: #ffffff;
+  --key-edge: rgba(90, 50, 20, 0.28);
+  --accent: #a34a0b;
+  --accent-text: #ffffff;
+  --glass-fill: rgba(255, 252, 246, 0.6);
+  --glass-rim: rgba(255, 255, 255, 0.9);
+  --footer-text: #fff3e2;
+  --coat: #b9652d;
+  --far: #8a4a22;
+  --belly: #f3dcc0;
+  --horn: #3b2a20;
+  --bird: #7c6857;
+  --wing: #5f4e40;
+  --wing-far: #4c3d32;
+  --grass: #dba855;
+  --night: 0;
+  --footer: #87501f;
+  --hills: 52vh;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sky: linear-gradient(#0f1531, #2a2850 50%, #593c5c);
+    --sun: radial-gradient(circle, #f6f1dc 0 22%, rgba(214, 214, 255, 0.28) 24%, transparent 65%);
+    --hill-1: #3f3052;
+    --hill-2: #2c2340;
+    --hill-3: #1a162b;
+    --tree: #120f20;
+    --herd: #1d182e;
+    --card: rgba(31, 27, 46, 0.95);
+    --text: #f5eadc;
+    --secondary-text: #c6b9c1;
+    --line: rgba(255, 235, 215, 0.13);
+    --key: #3d3652;
+    --key-edge: rgba(0, 0, 0, 0.5);
+    --accent: #ffb566;
+    --accent-text: #2b1705;
+    --glass-fill: rgba(31, 27, 46, 0.6);
+    --glass-rim: rgba(255, 255, 255, 0.3);
+    --footer-text: #c6b9c1;
+    --coat: #c9773b;
+    --far: #8d5130;
+    --belly: #e3c9ad;
+    --horn: #0f0b18;
+    --bird: #8f7c6d;
+    --wing: #6f5e51;
+    --wing-far: #584a40;
+    --grass: #574873;
+    --night: 1;
+    --footer: #1a162b;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+  background: var(--footer);
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font: 17px/1.5 system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* The scene stays put while the page scrolls over it. */
+
+#scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--sky);
+}
+
+#sun {
+  position: absolute;
+  top: 4vh;
+  right: 6vw;
+  width: 300px;
+  height: 300px;
+  background: var(--sun);
+  animation: rise 1.6s var(--ease-out) both;
+}
+
+.hill {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: var(--hills);
+}
+
+.cloud {
+  position: absolute;
+  top: 17vh;
+  left: 9vw;
+  width: 150px;
+  height: 34px;
+  border-radius: 40px;
+  background: #fffaf0;
+  opacity: calc(0.75 - 0.66 * var(--night));
+  animation: drift 90s linear infinite alternate;
+}
+
+.cloud::before {
+  content: "";
+  position: absolute;
+  left: 34px;
+  bottom: 8px;
+  width: 66px;
+  height: 50px;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.cloud + .cloud {
+  top: 34vh;
+  left: 68vw;
+  scale: 0.65;
+  animation-duration: 130s;
+  animation-direction: alternate-reverse;
+}
+
+#stars {
+  position: absolute;
+  inset: 0 0 45%;
+  opacity: var(--night);
+}
+
+#stars i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff;
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+
+#shooting-star {
+  position: absolute;
+  top: 12vh;
+  left: 18vw;
+  width: 130px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #fff);
+  opacity: 0;
+  rotate: 24deg;
+}
+
+#herd {
+  position: absolute;
+  bottom: max(var(--hills) * 0.356, 10.4vw); /* On the ridge of the second hill. */
+  left: -380px;
+  display: flex;
+  gap: 22px;
+  color: var(--herd);
+  animation: cross 34s linear 2s infinite;
+}
+
+#herd svg {
+  --stride: 1.25s;
+  width: 84px;
+  height: 63px;
+  overflow: visible;
+  animation: bound var(--stride) linear infinite;
+}
+
+#herd svg:nth-child(2) {
+  --stride: 1.12s;
+  width: 62px;
+  margin-top: 12px;
+}
+
+#herd svg:nth-child(3) {
+  --stride: 1.31s;
+  width: 76px;
+}
+
+#herd svg:nth-child(4) {
+  --stride: 1.18s;
+  width: 68px;
+  margin-top: 7px;
+}
+
+/* The joints. Without motion, they're in the middle of a leap. */
+
+#herd .hind {
+  transform: rotate(66deg);
+  transform-origin: 58px 72px;
+  animation: hind var(--stride) linear infinite;
+}
+
+#herd .hind .shin {
+  transform: rotate(14deg);
+  transform-origin: 50px 107px;
+  animation: hock var(--stride) linear infinite;
+}
+
+#herd .fore {
+  transform: rotate(-52deg);
+  transform-origin: 126px 74px;
+  animation: fore var(--stride) linear infinite;
+}
+
+#herd .fore .shin {
+  transform: rotate(88deg);
+  transform-origin: 127px 105px;
+  animation: knee var(--stride) linear infinite;
+}
+
+/* The legs behind are a little late. */
+#herd .far {
+  animation-delay: calc(var(--stride) * -0.94);
+}
+
+#herd :is(svg, .hind, .fore, .shin) {
+  animation-timing-function: ease-in-out;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(40vh);
+    opacity: 0;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(14vw);
+  }
+}
+
+@keyframes twinkle {
+  to {
+    opacity: 0.25;
+  }
+}
+
+@keyframes shoot {
+  0%,
+  94% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+
+  95% {
+    opacity: 0.9;
+  }
+
+  98%,
+  100% {
+    transform: translateX(46vw);
+    opacity: 0;
+  }
+}
+
+@keyframes cross {
+  0% {
+    transform: translateX(0);
+  }
+
+  55%,
+  100% {
+    transform: translateX(calc(100vw + 440px));
+  }
+}
+
+/* One leap: gather, push off, fly, reach for the ground and land. */
+
+@keyframes bound {
+  0%,
+  100% {
+    transform: translateY(7px) rotate(2deg);
+  }
+
+  20% {
+    transform: translateY(-9px) rotate(-15deg);
+  }
+
+  46% {
+    transform: translateY(-25px) rotate(-5deg);
+  }
+
+  70% {
+    transform: translateY(-11px) rotate(10deg);
+  }
+
+  86% {
+    transform: translateY(5px) rotate(9deg);
+  }
+}
+
+@keyframes hind {
+  0%,
+  100% {
+    transform: rotate(-34deg);
+  }
+
+  20% {
+    transform: rotate(40deg);
+  }
+
+  46% {
+    transform: rotate(66deg);
+  }
+
+  70% {
+    transform: rotate(30deg);
+  }
+
+  86% {
+    transform: rotate(-22deg);
+  }
+}
+
+@keyframes hock {
+  0%,
+  100% {
+    transform: rotate(26deg);
+  }
+
+  20% {
+    transform: rotate(-4deg);
+  }
+
+  46% {
+    transform: rotate(14deg);
+  }
+
+  70% {
+    transform: rotate(62deg);
+  }
+
+  86% {
+    transform: rotate(56deg);
+  }
+}
+
+@keyframes fore {
+  0%,
+  100% {
+    transform: rotate(30deg);
+  }
+
+  20% {
+    transform: rotate(-36deg);
+  }
+
+  46% {
+    transform: rotate(-52deg);
+  }
+
+  70% {
+    transform: rotate(-58deg);
+  }
+
+  86% {
+    transform: rotate(-14deg);
+  }
+}
+
+@keyframes knee {
+  0%,
+  100% {
+    transform: rotate(34deg);
+  }
+
+  20% {
+    transform: rotate(104deg);
+  }
+
+  46% {
+    transform: rotate(88deg);
+  }
+
+  70% {
+    transform: rotate(8deg);
+  }
+
+  86% {
+    transform: rotate(0);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  #shooting-star {
+    animation: shoot 17s linear infinite;
+  }
+}
+
+/* Glass is only for what floats. */
+
+.glass {
+  background: var(--glass-fill);
+  box-shadow: 0 0 0 0.5px var(--line), inset 0 1px 0 var(--glass-rim), 0 10px 30px rgba(50, 25, 8, 0.18);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+nav {
+  position: fixed;
+  z-index: 3;
+  top: calc(14px + env(safe-area-inset-top));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  max-width: calc(100% - 24px);
+  padding: 6px;
+  border-radius: 100px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+nav a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 100px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+nav .brand {
+  padding-left: 7px;
+  font-weight: 650;
+}
+
+/* The first screen */
+
+header {
+  position: relative;
+  overflow-x: clip; /* The bird can fly past the edge. */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 13vh 24px 0;
+  text-align: center;
+}
+
+#intro > * {
+  animation: arrive 0.8s var(--ease-out) both;
+}
+
+#intro > :nth-child(2) {
+  animation-delay: 70ms;
+}
+
+#intro > :nth-child(3) {
+  animation-delay: 140ms;
+}
+
+#intro > :nth-child(4) {
+  animation-delay: 210ms;
+}
+
+#intro > :nth-child(5) {
+  animation-delay: 280ms;
+}
+
+@keyframes arrive {
+  from {
+    transform: translateY(22px);
+    opacity: 0;
+  }
+}
+
+#icon {
+  filter: drop-shadow(0 12px 22px rgba(50, 25, 8, 0.28));
+}
+
+h1 {
+  margin-top: 6px;
+  font-size: clamp(44px, 8vw, 84px);
+  font-weight: 750;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+header p {
+  max-width: 540px;
+  margin: 18px auto 0;
+  font-size: clamp(18px, 2.2vw, 21px);
+  line-height: 1.42;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.button,
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  box-sizing: border-box;
+  height: 52px;
+  padding: 0 26px;
+  border-radius: 100px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 160ms var(--ease-out), filter 160ms ease;
+}
+
+.button {
+  background: var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 22px rgba(120, 50, 5, 0.32);
+  color: var(--accent-text);
+}
+
+.badge {
+  padding: 0 8px 0 18px;
+  color: var(--text);
+}
+
+.badge .licence {
+  padding: 7px 12px;
+  border-radius: 100px;
+  background: var(--text);
+  color: var(--card);
+  font-size: 13px;
+  letter-spacing: 0.03em;
+}
+
+.button:active,
+.badge:active {
+  transform: scale(0.97);
+}
+
+.small,
+header .small {
+  margin-top: 16px;
+  color: var(--secondary-text);
+  font-size: 14px;
+}
+
+header .small {
+  color: var(--text);
+}
+
+/* The impala */
+
+#impala {
+  position: relative;
+  width: clamp(150px, 27vh, 250px);
+  margin: auto 0 5vh;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  translate: -12vw 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#impala svg {
+  display: block;
+  overflow: visible;
+}
+
+#impala :is(.tail, .ear, .eye, .grass) {
+  transform-box: fill-box;
+}
+
+#impala .tail {
+  transform-origin: 80% 0;
+  animation: swish 3.4s ease-in-out infinite;
+}
+
+#impala .ear {
+  transform-origin: 100% 100%;
+  animation: flick 5.2s ease-in-out infinite;
+}
+
+#impala .eye {
+  transform-origin: center;
+  animation: blink 4.6s linear infinite;
+}
+
+#impala .grass {
+  transform-origin: 50% 100%;
+  animation: sway 5s ease-in-out infinite alternate;
+}
+
+/* The script lowers its head now and then. These are transitions, so that it can look up at any moment. */
+
+#impala .neck {
+  transform-origin: 130px 98px;
+  transition: transform 1.1s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+#impala .head {
+  transform-origin: 146px 58px;
+  transition: transform 1.1s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+#impala.grazing .neck {
+  transform: rotate(80deg);
+}
+
+#impala.grazing .head {
+  transform: rotate(-24deg);
+}
+
+#impala.chewing .head {
+  animation: chew 0.55s ease-in-out infinite alternate;
+}
+
+#impala:is(.startled, .flying) .neck {
+  transform: rotate(-7deg);
+  transition-duration: 0.5s;
+}
+
+#impala .bird {
+  transform-origin: 82px 86px;
+  animation: peck 6.4s ease-in-out infinite;
+}
+
+#impala .wing {
+  transform-origin: 84px 72px;
+  fill: var(--wing);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+#impala .wing.far {
+  fill: var(--wing-far);
+}
+
+#impala .folded {
+  transition: opacity 0.15s;
+}
+
+#impala:is(.startled, .flying) .folded {
+  opacity: 0;
+}
+
+#impala .facing {
+  transform-origin: 82px 74px;
+}
+
+#impala.flying .across {
+  animation: fly-across 4.4s both;
+}
+
+#impala.flying .up {
+  animation: fly-up 4.4s both;
+}
+
+#impala.flying .facing {
+  animation: face 4.4s linear both;
+}
+
+#impala.flying .bird {
+  animation: flee 4.4s both;
+}
+
+/* A click startles the bird. It hops with wide eyes and an open beak, crouches, and flees. */
+
+#impala.startled .bird {
+  animation: startle 0.5s both;
+}
+
+#impala :is(.gaze, .pupil, .alarm, .feather) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+#impala :is(.gaze, .pupil, .beak) {
+  transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+#impala .beak {
+  transform-origin: 98px 63px;
+}
+
+#impala.startled .gaze {
+  transform: scale(1.4);
+  transition-duration: 0.12s;
+}
+
+#impala.startled .pupil {
+  transform: scale(0.6);
+  transition-duration: 0.12s;
+}
+
+#impala.startled .beak {
+  transform: rotate(26deg);
+  transition-duration: 0.12s;
+}
+
+#impala .alarm {
+  transform: scale(0.6);
+  transform-origin: 50% 100%;
+  opacity: 0;
+  transition:
+    transform 0.2s cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 0.15s;
+}
+
+#impala.startled .alarm {
+  transform: none;
+  opacity: 1;
+}
+
+/* It leaves a feather behind. */
+#impala .feather {
+  opacity: 0;
+}
+
+#impala.scared .feather {
+  animation: float-down 2.6s linear both;
+}
+
+#impala:is(.startled, .flying) .wing {
+  opacity: 1;
+  animation: flap 0.17s ease-in-out infinite alternate;
+}
+
+#impala:is(.startled, .flying) .wing.far {
+  animation-delay: -0.03s;
+}
+
+#impala.flying .feet {
+  opacity: 0;
+}
+
+@keyframes swish {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+
+  70%,
+  86% {
+    transform: rotate(22deg);
+  }
+
+  78% {
+    transform: rotate(-12deg);
+  }
+}
+
+@keyframes flick {
+  0%,
+  84%,
+  92%,
+  100% {
+    transform: rotate(0);
+  }
+
+  88%,
+  96% {
+    transform: rotate(-20deg);
+  }
+}
+
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  97.5% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes peck {
+  0%,
+  62%,
+  70%,
+  78%,
+  100% {
+    transform: rotate(0);
+  }
+
+  66%,
+  74% {
+    transform: rotate(24deg);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: skewX(-3deg);
+  }
+
+  to {
+    transform: skewX(4deg);
+  }
+}
+
+@keyframes chew {
+  from {
+    transform: rotate(-24deg);
+  }
+
+  to {
+    transform: rotate(-16deg);
+  }
+}
+
+/* Out over the head, around behind the tail, and back to where it started. */
+
+@keyframes fly-across {
+  0% {
+    transform: translateX(0);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1);
+  }
+
+  38% {
+    transform: translateX(112px);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+
+  78% {
+    transform: translateX(-66px);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes fly-up {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+
+  24% {
+    transform: translateY(-66px);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+
+  44% {
+    transform: translateY(-34px);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+
+  62% {
+    transform: translateY(-62px);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+
+  80% {
+    transform: translateY(-26px);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* It leans into its flight, and turns around at both ends. */
+@keyframes face {
+  0% {
+    transform: rotate(0);
+  }
+
+  6%,
+  20% {
+    transform: rotate(-20deg);
+  }
+
+  35% {
+    transform: rotate(4deg);
+  }
+
+  41%,
+  75% {
+    transform: scaleX(-1) rotate(4deg);
+  }
+
+  81% {
+    transform: rotate(0);
+  }
+
+  92% {
+    transform: rotate(-16deg);
+  }
+
+  100% {
+    transform: rotate(0);
+  }
+}
+
+@keyframes startle {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+
+  40% {
+    transform: translateY(-15px) scale(0.92, 1.12) rotate(-8deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+
+  74% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+
+  100% {
+    transform: scale(1.12, 0.8);
+  }
+}
+
+@keyframes flee {
+  0% {
+    transform: scale(1.12, 0.8);
+    animation-timing-function: ease-out;
+  }
+
+  5%,
+  94% {
+    transform: none;
+  }
+
+  97% {
+    transform: scale(1.06, 0.92);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes float-down {
+  0% {
+    transform: translate(0, 0) rotate(-20deg);
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+
+  30% {
+    transform: translate(-14px, 14px) rotate(24deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  60% {
+    transform: translate(2px, 36px) rotate(-26deg);
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+
+  100% {
+    transform: translate(-14px, 66px) rotate(20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes flap {
+  from {
+    transform: rotate(12deg) scaleY(1);
+  }
+
+  to {
+    transform: rotate(-8deg) scaleY(-0.65);
+  }
+}
+
+/* The rest */
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
+}
+
+section,
+article {
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: 0 0 0 0.5px var(--line), 0 14px 34px rgba(60, 30, 10, 0.16);
+}
+
+section {
+  padding: 48px;
+}
+
+h2 {
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+section p,
+section ul,
+section ol {
+  margin: 16px 0 0;
+}
+
+.lead,
+.thanks,
+#install {
+  text-align: center;
+}
+
+.lead p,
+.thanks p {
+  max-width: 660px;
+  margin-inline: auto;
+  font-size: 19px;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  box-sizing: border-box;
+  padding: 0.05em 0.4em;
+  border-radius: 0.4em;
+  background: var(--key);
+  box-shadow: 0 0 0 0.5px var(--key-edge), 0 1.5px 0 var(--key-edge);
+  font: 0.86em/1.5 ui-monospace, monospace;
+  text-align: center;
+  white-space: nowrap;
+}
+
+#videos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+
+article {
+  padding: 12px 12px 26px;
+}
+
+article h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 22px 16px 0;
+  font-size: 22px;
+  letter-spacing: -0.015em;
+}
+
+article h3 kbd:last-of-type {
+  margin-right: 5px;
+}
+
+article p {
+  margin: 8px 16px 0;
+  color: var(--secondary-text);
+}
+
+article p kbd {
+  color: var(--text);
+}
+
+.video {
+  position: relative;
+  overflow: hidden;
+  border-radius: 17px;
+  box-shadow: 0 0 0 0.5px var(--line);
+  aspect-ratio: 960 / 600;
+}
+
+.video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video button {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 160ms ease, transform 160ms var(--ease-out);
+}
+
+.video button:active {
+  transform: scale(0.94);
+}
+
+.video:hover button,
+.video button:focus-visible,
+.video.paused button {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .video button {
+    opacity: 1;
+  }
+}
+
+.photo {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  padding: 0;
+  overflow: hidden;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  min-height: 340px;
+  object-fit: cover;
+  object-position: 45% 40%;
+}
+
+.photo div {
+  padding: 40px 44px;
+}
+
+.photo dl {
+  margin: 24px 0 0;
+}
+
+dt,
+#install h3 {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+dd {
+  margin: 1px 0 0;
+  color: var(--secondary-text);
+}
+
+dd + dt {
+  margin-top: 16px;
+}
+
+#install ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  max-width: 860px;
+  margin: 38px auto 42px;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+  text-align: left;
+}
+
+#install ol > li {
+  counter-increment: step;
+}
+
+#install ol > li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 14px;
+  border-radius: 13px;
+  background: var(--key);
+  box-shadow: 0 0 0 0.5px var(--key-edge), 0 3px 0 var(--key-edge);
+  font: 600 20px/1 ui-monospace, monospace;
+}
+
+#install h3 {
+  margin: 0;
+}
+
+#install ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+#install ul li {
+  padding: 2px 0;
+}
+
+#install ul li::marker {
+  color: var(--accent);
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px 48px;
+  margin: 32px 0 30px;
+  padding: 0;
+  list-style: none;
+}
+
+.keys li {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+.keys kbd {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  box-shadow: 0 0 0 0.5px var(--key-edge), 0 4px 0 var(--key-edge);
+  font: 600 25px/1 ui-monospace, monospace;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 12px 16px 0;
+  padding: 0;
+  list-style: none;
+  color: var(--secondary-text);
+  font-size: 15px;
+}
+
+.legend kbd {
+  margin-right: 3px;
+  color: var(--text);
+}
+
+/* The nearest hill. It's darker than the others, so that the text is easy to read. */
+footer {
+  margin-top: 56px;
+  padding: 58px max(24px, env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  border-radius: 50% 50% 0 0 / 34px 34px 0 0;
+  background: var(--footer);
+  color: var(--footer-text);
+  font-size: 13px;
+  text-align: center;
+}
+
+footer p + p {
+  margin-top: 10px;
+}
+
+footer a {
+  color: inherit;
+}
+
+footer p:first-child a {
+  margin: 0 10px;
+  font-size: 15px;
+}
+
+/* Cards hop in as they're reached. The script adds .waiting, so nothing is hidden without it. */
+
+.reveal {
+  transition: transform 700ms var(--ease-out), opacity 500ms ease;
+}
+
+.reveal.waiting {
+  transform: translateY(44px) scale(0.98);
+  opacity: 0;
+}
+
+#videos .reveal:nth-child(even) {
+  transition-delay: 90ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  nav a:hover {
+    background: var(--line);
+  }
+
+  .button:hover {
+    filter: brightness(1.08);
+  }
+}
+
+@media (max-width: 760px) {
+  section {
+    padding: 34px 24px;
+  }
+
+  #videos,
+  .photo {
+    grid-template-columns: 1fr;
+  }
+
+  .photo {
+    padding: 0;
+  }
+
+  .photo img {
+    height: 260px;
+    min-height: 0;
+  }
+
+  .photo div {
+    padding: 30px 24px 34px;
+  }
+
+  .keys {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 26px 12px;
+  }
+
+  #sun {
+    top: -2vh;
+    right: -70px;
+  }
+
+  header {
+    padding-top: 84px;
+  }
+
+  #icon {
+    width: 104px;
+    height: 104px;
+  }
+
+  #impala {
+    width: 150px;
+    margin-bottom: 3vh;
+    translate: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  #install ol {
+    grid-template-columns: 1fr;
+    max-width: 270px;
+  }
+}
+
+@media (max-width: 480px) {
+  nav a {
+    padding: 0 11px;
+  }
+
+  /* The icon is enough. */
+  nav a:last-child span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  main {
+    padding-inline: 14px;
+  }
+
+  section {
+    padding-inline: 20px;
+  }
+}
+
+/* Small phones, such as the iPhone SE: everything fits above the hills. */
+@media (max-width: 480px) and (max-height: 740px) {
+  :root {
+    --hills: 34vh;
+  }
+
+  header {
+    padding-top: 72px;
+  }
+
+  #icon {
+    width: 76px;
+    height: 76px;
+  }
+
+  h1 {
+    margin-top: 2px;
+    font-size: 38px;
+  }
+
+  header p {
+    margin-top: 10px;
+    font-size: 17px;
+  }
+
+  .actions {
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  header :is(.button, .badge) {
+    height: 46px;
+  }
+
+  header .small {
+    margin-top: 12px;
+    font-size: 13px;
+  }
+
+  #impala {
+    width: clamp(96px, 19vh, 124px);
+    margin: auto 0 1vh;
+  }
+
+  .cloud {
+    top: 11vh;
+  }
+}
+
+/* Phones on their side: low hills, and the impala next to the text. */
+@media (max-height: 460px) and (min-width: 481px) {
+  .hill {
+    transform: scaleY(0.5);
+    transform-origin: bottom;
+  }
+
+  .hill g {
+    display: none;
+  }
+
+  #herd {
+    bottom: 2vw;
+  }
+
+  /* Smaller, to leap below the text. */
+  #herd svg:nth-child(n) {
+    width: 44px;
+    height: 33px;
+    margin-top: 0;
+  }
+
+  #sun {
+    top: -40px;
+    right: -30px;
+  }
+
+  .cloud {
+    display: none;
+  }
+
+  header {
+    padding-top: 74px;
+  }
+
+  #icon {
+    display: none;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(36px, 11vh, 46px);
+  }
+
+  header p {
+    max-width: 460px;
+    margin-top: 8px;
+    font-size: 16px;
+  }
+
+  .actions {
+    margin-top: 14px;
+  }
+
+  header :is(.button, .badge) {
+    height: 44px;
+  }
+
+  header .small {
+    margin-top: 10px;
+    font-size: 13px;
+  }
+
+  #impala {
+    position: absolute;
+    right: max(5vw, env(safe-area-inset-right));
+    bottom: 6px;
+    width: 13.5vw;
+    margin: 0;
+    translate: 0;
+  }
+}
+
+/* Fingers need more room than a pointer. */
+@media (pointer: coarse) {
+  nav a {
+    min-height: 44px;
+  }
+
+  .video button {
+    width: 44px;
+    height: 44px;
+  }
+
+  footer p:first-child a {
+    display: inline-block;
+    padding: 10px 0;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass {
+    background: Canvas;
+    color: CanvasText;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  section,
+  article {
+    background: Canvas;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+  }
+
+  .reveal,
+  .reveal.waiting {
+    transform: none;
+  }
+
+  /* They'd wait outside the page. */
+  #herd {
+    left: 52vw;
+  }
+}
