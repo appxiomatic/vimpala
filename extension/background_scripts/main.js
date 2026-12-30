@@ -729,22 +729,11 @@ const sendRequestHandlers = {
         whichIcon = "enabled";
       }
 
-      const iconSet = {
-        "enabled": {
-          "16": "/icons/action_enabled_16.png",
-          "32": "/icons/action_enabled_32.png",
-        },
-        "partial": {
-          "16": "/icons/action_partial_16.png",
-          "32": "/icons/action_partial_32.png",
-        },
-        "disabled": {
-          "16": "/icons/action_disabled_16.png",
-          "32": "/icons/action_disabled_32.png",
-        },
-      };
-
-      chrome.action.setIcon({ path: iconSet[whichIcon], tabId: sender.tab.id });
+      const path = {};
+      for (const size of [16, 32, 48]) {
+        path[size] = `/icons/action_${whichIcon}_${size}.png`;
+      }
+      chrome.action.setIcon({ path, tabId: sender.tab.id });
     }
 
     const response = Object.assign({

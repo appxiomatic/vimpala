@@ -97,8 +97,7 @@ Pushing a tag such as `v1.0.0` makes GitHub Actions build the notarized zip file
     scripts/rename.sh NewName [com.example.newname]
 
 This also changes the bundle identifiers, which are permanent once the app is on the App Store. To change the
-icons, edit `AppIcon.icon` in Icon Composer (it comes with Xcode) and the toolbar's icons in `icons-src/`, then run
-`scripts/icons.sh`.
+icons, edit `AppIcon.icon` in Icon Composer (it comes with Xcode), then run `scripts/icons.sh`.
 
 ## Licence
 
