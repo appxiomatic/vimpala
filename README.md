@@ -5,7 +5,9 @@
 Browse Safari from the keyboard. Vimpala scrolls, opens links, switches tabs and searches, without the mouse, and it looks
 at home on your Mac.
 
-It's inspired by [Vimium](https://github.com/philc/vimium), and adapted to Apple's style.
+**It only works in Safari, on the Mac.** For Chrome, Edge or Firefox, there's [Vimium](https://github.com/philc/vimium).
+
+It's inspired by Vimium, and adapted to Apple's style.
 
 ![Every link on a page has a label with a letter](app-store/screenshots/1.png)
 
