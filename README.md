@@ -71,7 +71,7 @@ settings.
 ## Releasing
 
 Pushing a tag such as `v1.0.0` makes GitHub Actions build the notarized zip file and attach it to a draft release. See
-[AGENTS.md](AGENTS.md#releasing) for the steps, the secrets, and what to do when it fails.
+[the release skill](.claude/skills/release/SKILL.md) for the steps, the secrets, and what to do when it fails.
 
 ## Renaming
 
