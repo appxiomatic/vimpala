@@ -2,16 +2,21 @@
 # Builds build/release/Vimpala-<version>.zip for downloading outside the App Store: signed with the team's
 # Developer ID, and notarized by Apple. Publishes nothing.
 #
-# Needs Xcode, signed in to the team's account. Or, to do without the account, as .github/workflows/release.yml does:
-# the Developer ID certificate in the keychain, and an App Store Connect API key, in APPLE_API_KEY_PATH,
-# APPLE_API_KEY_ID and APPLE_API_ISSUER_ID.
+# It tests and builds a fresh copy of the last commit, so uncommitted changes and stray files can't get into a release.
+#
+# Needs Xcode, signed in to the team's account. Or, to do without the account: the Developer ID certificate in the
+# keychain, and an App Store Connect API key, in APPLE_API_KEY_PATH, APPLE_API_KEY_ID and APPLE_API_ISSUER_ID.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-version=$(sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' xcode/Vimpala/Vimpala.xcodeproj/project.pbxproj | sort -u)
-[[ $version =~ ^[0-9.]+$ ]] || { echo "The targets' versions differ: $version" >&2; exit 1; }
+# Use Xcode even if xcode-select points at the command line tools.
+if [[ -z ${DEVELOPER_DIR:-} ]] && ! xcodebuild -version > /dev/null 2>&1; then
+  DEVELOPER_DIR=$(ls -d /Applications/Xcode*.app | tail -1)/Contents/Developer
+  export DEVELOPER_DIR
+fi
+
+repo=$PWD
 work=$(mktemp -d)
-archive=$work/Vimpala.xcarchive
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 # Otherwise Safari may load the extension from one of these copies instead of the installed app.
 cleanup() {
@@ -19,6 +24,13 @@ cleanup() {
   rm -rf "$work"
 }
 trap cleanup EXIT
+git clone -q "$repo" "$work/source"
+cd "$work/source"
+commit=$(git rev-parse HEAD)
+
+version=$(sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' xcode/Vimpala/Vimpala.xcodeproj/project.pbxproj | sort -u)
+[[ $version =~ ^[0-9.]+$ ]] || { echo "The targets' versions differ: $version" >&2; exit 1; }
+archive=$work/Vimpala.xcarchive
 
 build() {
   xcodebuild -quiet -project xcode/Vimpala/Vimpala.xcodeproj -scheme Vimpala -configuration Release \
@@ -62,15 +74,19 @@ build_with_account() {
   done
 }
 
-echo "Building $version"
+echo "Testing $version, commit $commit"
+npm test > "$work/test.log" 2>&1 || { cat "$work/test.log" >&2; exit 1; }
+npm run test:webkit > "$work/test.log" 2>&1 || { cat "$work/test.log" >&2; exit 1; }
+
+echo "Building"
 if [[ -n ${APPLE_API_KEY_PATH:-} ]]; then build_with_api_key; else build_with_account; fi
 
 app=$work/app/Vimpala.app
 codesign --verify --deep --strict "$app"
 xcrun stapler validate -q "$app"
 spctl -a -t exec "$app"
-mkdir -p build/release
-zip=build/release/Vimpala-$version.zip
+mkdir -p "$repo/build/release"
+zip=$repo/build/release/Vimpala-$version.zip
 rm -f "$zip"
 ditto -c -k --sequesterRsrc --keepParent "$app" "$zip"
 shasum -a 256 "$zip"

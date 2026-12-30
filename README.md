@@ -77,7 +77,7 @@ The Xcode project uses the files in `extension/` directly. After changing them, 
 
 ## Tests
 
-GitHub Actions runs both kinds for every pull request, every push to `main`, and every release.
+GitHub Actions runs both kinds for every pull request and every push to `main`.
 
 - `npm test` runs the unit tests. This needs Node.js, which downloads Deno.
 - `npm run test:webkit` presses real keys in real pages, with the extension running in WebKit. It uses its own
@@ -89,8 +89,8 @@ settings.
 
 ## Releasing
 
-Pushing a tag such as `v1.0.0` makes GitHub Actions build the notarized zip file and attach it to a draft release. See
-[the release skill](.claude/skills/release/SKILL.md) for the steps, the secrets, and what to do when it fails.
+Releases are built on the maintainer's Mac: `scripts/release.sh` tests, builds, signs and notarizes the last commit. See
+[the release skill](.claude/skills/release/SKILL.md) for the steps, and what to do when it fails.
 
 ## Renaming
 

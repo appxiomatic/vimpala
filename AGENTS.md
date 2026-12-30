@@ -7,7 +7,7 @@ using it, and [UPSTREAM.md](UPSTREAM.md) how it differs from Vimium, and WebKit'
 - `extension/`: the extension. The Xcode project uses these files directly.
 - `xcode/`: the app, and the native code for the clipboard.
 - `tests/`: the unit tests, and the WebKit tests in `tests/webkit/`.
-- `scripts/`, `.github/workflows/`: building releases.
+- `scripts/`: building releases, on this Mac. `.github/workflows/`: running the tests on GitHub.
 - `app-store/`: the App Store's listing.
 
 ## Tests
@@ -21,4 +21,4 @@ rather than checking it at once, or the test fails on slow machines.
 
 ## Releasing
 
-Follow [the release skill](.claude/skills/release/SKILL.md). It also covers failed runs, secrets and certificates.
+Follow [the release skill](.claude/skills/release/SKILL.md). It also covers failed builds and certificates.
