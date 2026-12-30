@@ -1,5 +1,6 @@
 import "../lib/utils.js";
 import "../lib/settings.js";
+import "../lib/themes.js";
 import "../lib/url_utils.js";
 import "../background_scripts/tab_recency.js";
 import * as bgUtils from "../background_scripts/bg_utils.js";
@@ -46,12 +47,11 @@ const completionSources = {
 };
 
 const completersByName = {
-  omni: new completers.Multi([
-    completionSources.history,
-    completionSources.domains,
-    completionSources.tabs,
-    completionSources.searchEngines,
-  ]),
+  omni: new completers.Omni({
+    history: completionSources.history,
+    tabs: completionSources.tabs,
+    others: [completionSources.domains, completionSources.searchEngines],
+  }),
   commands: new completers.Multi([completionSources.commands]),
   tabs: new completers.Multi([completionSources.tabs]),
 };
@@ -497,12 +497,27 @@ chrome.webNavigation.onCommitted.addListener(async ({ tabId, frameId }) => {
   const swallowError = () => {};
   await Settings.onLoaded();
   await chrome.scripting.insertCSS({
-    css: Settings.get("userDefinedLinkHintCss"),
+    css: Themes.pageCss(Settings.getSettings()),
     target: {
       tabId: tabId,
       frameIds: [frameId],
     },
   }).catch(swallowError);
+});
+
+// Restyle the pages which are already open when the theme changes. These styles come after the ones
+// from when the page was opened, so they win.
+let currentPageCss = null;
+Settings.addEventListener("change", async () => {
+  const css = Themes.pageCss(Settings.getSettings());
+  if (css == currentPageCss) {
+    return;
+  }
+  currentPageCss = css;
+  for (const tab of await chrome.tabs.query({})) {
+    chrome.scripting.insertCSS({ css, target: { tabId: tab.id, allFrames: true } })
+      .catch(() => {}); // We can't style some pages, such as the Start Page.
+  }
 });
 
 // Returns all frame IDs for the given tab. Note that in Chrome, this will omit frame IDs for frames
@@ -630,6 +645,19 @@ const sendRequestHandlers = {
     });
   },
   openUrlInCurrentTab: TabOperations.openUrlInCurrentTab,
+  async getPageHistoryCount() {
+    return (await pageHistory.search()).length;
+  },
+  async clearPageHistory() {
+    await pageHistory.clear();
+    return true;
+  },
+  openCommandListingInNewTab(request) {
+    return chrome.tabs.create({
+      url: chrome.runtime.getURL("pages/command_listing.html"),
+      index: request.tab.index + 1,
+    });
+  },
   openOptionsPageInNewTab(request) {
     return chrome.tabs.create({
       url: chrome.runtime.getURL("pages/options.html"),
@@ -828,6 +856,16 @@ chrome.runtime.onInstalled.addListener(async () => {
   await initializeExtension();
 });
 
+// Shows new users around, once. WebKit doesn't always send onInstalled, so this runs whenever the background page
+// starts, and remembers that it's done.
+async function showHowToUseOnce() {
+  const { hasShownHowToUse } = await chrome.storage.local.get("hasShownHowToUse");
+  if (!hasShownHowToUse) {
+    await chrome.storage.local.set({ hasShownHowToUse: true });
+    await chrome.tabs.create({ url: chrome.runtime.getURL("pages/how_to_use.html") });
+  }
+}
+
 // Note that this event is not fired when an incognito profile is started.
 chrome.runtime.onStartup.addListener(async () => {
   Utils.debugLog("chrome.runtime.onStartup");
@@ -848,3 +886,6 @@ initializeExtension();
 
 closedTabs.init();
 pageHistory.init();
+if (!globalThis.isUnitTests) {
+  showHowToUseOnce();
+}

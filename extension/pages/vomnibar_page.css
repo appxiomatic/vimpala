@@ -1,3 +1,11 @@
+/* The Vomnibar, which looks like Spotlight. See also glass.css. */
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
 ul {
   list-style: none;
   display: none;
@@ -6,196 +14,263 @@ ul {
 }
 
 #vomnibar {
-  display: block;
   position: fixed;
-  width: calc(100% - 20px); /* adjusted to keep border radius and box-shadow visible*/
-  top: 8px;
-  left: 8px;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  color: var(--vimium-background-text-color);
-  background: #f1f1f1;
-  text-align: left;
-  border-radius: 4px;
-  box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.8);
-  border: 1px solid #aaa;
-  /* One less than hint markers and the help dialog (see ../content_scripts/vimium.css). */
-  z-index: 2139999999;
+  /* The margins leave room for the shadow. */
+  top: 10px;
+  left: 30px;
+  right: 30px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 60px);
+  overflow: hidden;
+  border-radius: 28px;
+  color: var(--theme-fg);
+}
+
+#vomnibar-search-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  height: 56px;
+  padding: 0 20px;
+}
+
+/* Icons are masks, so that they're in the text's color. */
+#vomnibar-search-area::before,
+#vomnibar :is(li, p)::before {
+  content: "";
+  flex: none;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+#vomnibar-search-area::before {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='7'/%3E%3Cpath d='M15.8 15.8L21 21'/%3E%3C/svg%3E");
+  width: 24px;
+  height: 24px;
+  color: var(--theme-muted);
 }
 
 #vomnibar-input {
-  font-size: 20px;
-  height: 34px;
-  margin-bottom: 0;
-  padding: 4px;
-  background-color: white;
-  border-radius: 3px;
-  border: 1px solid #e8e8e8;
-  box-shadow: #444 0px 0px 1px;
-  width: 100%;
-  outline: none;
-  box-sizing: border-box;
-  line-height: 26px;
-  white-space: pre;
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
+  outline: none;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 32px;
+  letter-spacing: -0.01em;
+  white-space: pre;
+  caret-color: var(--theme-link);
   cursor: text;
 }
 
 #vomnibar-input:empty::before {
   content: attr(placeholder);
-  color: gray;
+  color: var(--theme-muted);
 }
 
-#vomnibar-search-area {
-  display: block;
-  padding: 10px;
-  border-radius: 4px 4px 0 0;
-  border-bottom: 1px solid #c6c9ce;
+#vomnibar-input::selection {
+  background-color: color-mix(in srgb, var(--theme-link) 35%, transparent);
 }
 
 #vomnibar ul {
-  border-radius: 0 0 4px 4px;
+  min-height: 0;
+  padding: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border-top: 1px solid color-mix(in srgb, var(--theme-fg) 12%, transparent);
 }
 
 #vomnibar li {
-  border-bottom: 1px solid #ddd;
-  line-height: 1.1em;
-  padding: 7px 10px;
-  font-size: 16px;
-  position: relative;
-  display: list-item;
-  margin: auto;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 14px;
+  min-height: 46px;
+  box-sizing: border-box;
+  padding: 5px 14px;
+  /* Concentric with the panel's corners. */
+  border-radius: 20px;
+  font-size: 15px;
+  line-height: 1.3;
 }
 
-#vomnibar li:last-of-type {
-  border-bottom: none;
+#vomnibar li::before {
+  grid-row: 1 / span 2;
+  width: 20px;
+  height: 20px;
+  color: var(--theme-muted);
+}
+
+#vomnibar [data-kind="search"] {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='7'/%3E%3Cpath d='M15.8 15.8L21 21'/%3E%3C/svg%3E");
+}
+
+#vomnibar [data-kind="history"] {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E");
+}
+
+#vomnibar [data-kind="tab"] {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='7' y='7' width='14' height='14' rx='3'/%3E%3Cpath d='M17 7V6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h1'/%3E%3C/svg%3E");
+}
+
+#vomnibar [data-kind="domain"] {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cellipse cx='12' cy='12' rx='4' ry='9'/%3E%3Cpath d='M3 12h18'/%3E%3C/svg%3E");
+}
+
+#vomnibar [data-kind="command"] {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M9 9V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z'/%3E%3C/svg%3E");
+}
+
+#vomnibar li.selected {
+  background-color: var(--theme-selection);
+}
+
+#vomnibar li.selected::before {
+  color: var(--theme-link);
 }
 
 #vomnibar li .top-half,
 #vomnibar li .bottom-half {
-  display: block;
+  grid-column: 2;
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* Fills the row if there's only one line. */
+#vomnibar li .top-half:only-child {
+  grid-row: 1 / span 2;
+}
+
+#vomnibar li .title,
+#vomnibar li .url {
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-#vomnibar li .bottom-half {
-  font-size: 15px;
-  margin-top: 3px;
-  padding: 2px 0;
-}
-
-#vomnibar li .icon {
-  padding: 0 13px 0 6px;
-  vertical-align: bottom;
-}
-
-#vomnibar li .source {
-  color: #777;
-  margin-right: 4px;
-}
-#vomnibar li .relevancy {
-  position: absolute;
-  right: 0;
-  top: 0;
-  padding: 5px;
-  font-family: monospace;
-  width: 100px;
-  overflow: hidden;
+#vomnibar li .title {
+  font-weight: 500;
 }
 
 #vomnibar li .url {
-  white-space: nowrap;
-  color: #224684;
+  color: var(--theme-muted);
+  font-size: 13px;
+}
+
+/* What the suggestion is, such as "history", at the end of the row. */
+#vomnibar li .source {
+  order: 1;
+  flex: none;
+  padding-left: 12px;
+  color: var(--theme-muted);
+  font-size: 12px;
+}
+
+#vomnibar li .title ~ .source,
+#vomnibar li .source:not(.no-insert-text) {
+  margin-left: auto;
+}
+
+/* The arrow of suggestions whose text can be edited, and its placeholder in other rows. */
+#vomnibar li .source.no-insert-text {
+  display: none;
+}
+
+#vomnibar li .source:not(.no-insert-text) + .source {
+  margin-left: 0;
+  padding-left: 6px;
 }
 
 #vomnibar li .match {
-  font-weight: bold;
+  color: var(--theme-link);
+  font-weight: 600;
 }
 
-#vomnibar li em,
-#vomnibar li .title {
-  margin-left: 4px;
-}
-#vomnibar li em {
-  font-style: italic;
-}
-#vomnibar li em .match,
-#vomnibar li .title .match {
-  color: #333;
+#vomnibar li .key-block:first-of-type,
+#vomnibar li .title + .key-block {
+  margin-left: auto;
+  padding-left: 12px;
 }
 
-#vomnibar li.selected {
-  background-color: #bbcee9;
+#vomnibar li .key-block {
+  flex: none;
+  margin-bottom: 0;
 }
 
-#vomnibar-input::selection {
-  /* This is the light grey color of the vomnibar border. */
-  /* background-color: #F1F1F1; */
-
-  /* This is the light blue color of the vomnibar selected item. */
-  /* background-color: #BBCEE9; */
-
-  /* This is a considerably lighter blue than Vimium blue, which seems softer
-   * on the eye for this purpose. */
-  background-color: #e6eefb;
+#vomnibar li .relevancy {
+  order: 2;
+  margin-left: 8px;
+  font-family: ui-monospace, monospace;
 }
 
-.no-insert-text {
-  visibility: hidden;
+/* The title of what's suggested before the user types. */
+#vomnibar h2 {
+  flex: none;
+  margin: 0;
+  padding: 12px 22px 0;
+  border-top: 1px solid color-mix(in srgb, var(--theme-fg) 12%, transparent);
+  color: var(--theme-muted);
+  font-size: 12px;
+  font-weight: 600;
 }
 
-/* Dark Vomnibar */
+#vomnibar h2:not([hidden]) + ul {
+  padding-top: 4px;
+  border-top: none;
+}
 
-@media (prefers-color-scheme: dark) {
-  #vomnibar {
-    background-color: var(--vimium-background-color);
-    color: var(--vimium-background-text-color);
-    border-radius: 6px;
-    border: 1px solid var(--vimium-foreground-color);
-  }
+/* What to type if there's nothing to choose from, and which keys work. */
+#guide {
+  flex: none;
+  color: var(--theme-muted);
+  font-size: 14px;
+}
 
-  #vomnibar-search-area {
-    border-bottom: 1px solid var(--vimium-foreground-color);
-  }
+#guide:not(:empty) {
+  border-top: 1px solid color-mix(in srgb, var(--theme-fg) 12%, transparent);
+}
 
-  #vomnibar-input {
-    background-color: var(--vimium-foreground-color);
-    color: var(--vimium-foreground-text-color);
-    border: none;
-  }
+#guide p {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 9px 22px;
+}
 
-  /* Ensure selected text is visible in dark mode. */
-  #vomnibar-input::selection {
-    color: var(--vimium-foreground-color);
-    background-color: var(--vimium-foreground-text-color);
-  }
+#guide p:first-child {
+  padding-top: 16px;
+}
 
-  #vomnibar li {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  }
+#guide p:last-child {
+  padding-bottom: 16px;
+}
 
-  #vomnibar li.selected {
-    background-color: #37383a;
-  }
+#guide p::before {
+  width: 20px;
+  height: 20px;
+}
 
-  #vomnibar li .url {
-    white-space: nowrap;
-    color: #5ca1f7;
-  }
+#guide p + footer {
+  margin-top: 7px;
+  border-top: 1px solid color-mix(in srgb, var(--theme-fg) 12%, transparent);
+}
 
-  #vomnibar li em,
-  #vomnibar li .title {
-    color: white;
-  }
+#guide footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  padding: 10px 22px 12px;
+  font-size: 12px;
+}
 
-  #vomnibar li .source {
-    color: #9aa0a6;
-  }
-
-  #vomnibar li .match {
-    color: white;
-  }
-
-  #vomnibar li em .match,
-  #vomnibar li .title .match {
-    color: white;
-  }
+#guide .key {
+  display: inline-block;
+  margin-right: 3px;
+  font-size: 11px;
 }

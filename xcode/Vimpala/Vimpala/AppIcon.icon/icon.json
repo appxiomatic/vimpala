@@ -1,0 +1,106 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "srgb:0.13333,0.75294,0.67843,1.00000",
+          "srgb:0.04314,0.37255,0.45098,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.05882,0.29020,0.32157,1.00000",
+          "srgb:0.02745,0.12549,0.16863,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Compass",
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "needle.svg",
+          "name": "needle"
+        },
+        {
+          "glass": false,
+          "image-name": "letters.svg",
+          "name": "letters"
+        },
+        {
+          "glass": true,
+          "image-name": "disc.svg",
+          "name": "disc"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.2
+      }
+    },
+    {
+      "name": "Impala",
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "near-ear.svg",
+          "name": "near-ear"
+        },
+        {
+          "glass": true,
+          "image-name": "head.svg",
+          "name": "head"
+        },
+        {
+          "glass": true,
+          "image-name": "far-ear.svg",
+          "name": "far-ear"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}

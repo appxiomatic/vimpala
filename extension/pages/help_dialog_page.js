@@ -24,6 +24,17 @@ function ellipsize(s, maxLength) {
   return s.substring(0, Math.max(0, maxLength - ellipsis.length)) + ellipsis;
 }
 
+const keySymbols = { c: "\u2303", a: "\u2325", s: "\u21e7", m: "\u2318" };
+
+// Shows a key the way macOS does. E.g. "<c-e>" is "\u2303 e", and "<space>" is "space". The space is so
+// that Control doesn't look like the key "^".
+export function formatKey(key) {
+  return key.replace(/<((?:[acms]-)*)([^<>]+)>/gi, (_, modifiers, name) => {
+    const symbols = modifiers.toLowerCase().split("-").map((m) => keySymbols[m] ?? "");
+    return symbols.join("") + (modifiers ? " " : "") + name;
+  });
+}
+
 // Returns true if the command should be labeled as "advanced" for UI purposes.
 function isAdvancedCommand(command, options) {
   // Use some bespoke logic to label some command + option combos as advanced.
@@ -52,19 +63,24 @@ const Page = {
     }, false);
 
     // "auxclick" handles a click with the middle mouse button.
-    const optionsLink = document.querySelector("#options-page");
-    for (const eventName of ["click", "auxclick"]) {
-      optionsLink.addEventListener(eventName, (event) => {
-        event.preventDefault();
-        chrome.runtime.sendMessage({ handler: "openOptionsPageInNewTab" });
-      }, false);
+    const handlers = {
+      "#all-commands": "openCommandListingInNewTab",
+      "#options-page": "openOptionsPageInNewTab",
+    };
+    for (const [selector, handler] of Object.entries(handlers)) {
+      for (const eventName of ["click", "auxclick"]) {
+        document.querySelector(selector).addEventListener(eventName, (event) => {
+          event.preventDefault();
+          chrome.runtime.sendMessage({ handler });
+        }, false);
+      }
     }
 
-    document.querySelector("#toggle-advanced a").addEventListener(
-      "click",
-      Page.toggleAdvancedCommands.bind(Page),
-      false,
-    );
+    document.querySelector("#toggle-advanced").addEventListener("change", (event) => {
+      this.showAdvancedCommands(event.target.checked);
+      Settings.set("helpDialog_showAdvancedCommands", event.target.checked);
+      this.focusCommands();
+    });
 
     document.documentElement.addEventListener("click", (event) => {
       if (!this.dialogElement.contains(event.target)) {
@@ -105,7 +121,9 @@ const Page = {
     const keysEl = rowEl.querySelector(".key-bindings");
     for (const key of keys.sort(compareKeys)) {
       const node = keysTemplate.cloneNode(true);
-      node.querySelector(".key").textContent = key;
+      const keyEl = node.querySelector(".key");
+      keyEl.textContent = formatKey(key);
+      keyEl.title = key; // As it's written in the settings.
       keysEl.appendChild(node);
     }
 
@@ -143,39 +161,22 @@ const Page = {
 
     this.showAdvancedCommands(this.getShowAdvancedCommands());
 
-    // "Click" the dialog element (so that it becomes scrollable).
-    DomUtils.simulateClick(this.dialogElement);
+    this.focusCommands();
   },
 
   hide() {
     UIComponentMessenger.postMessage({ name: "hide" });
   },
 
-  //
-  // Advanced commands are hidden by default so they don't overwhelm new and casual users.
-  //
-  toggleAdvancedCommands(event) {
-    const container = document.querySelector("#container");
-    const scrollHeightBefore = container.scrollHeight;
-    event.preventDefault();
-    const showAdvanced = Page.getShowAdvancedCommands();
-    Page.showAdvancedCommands(!showAdvanced);
-    Settings.set("helpDialog_showAdvancedCommands", !showAdvanced);
-    // Try to keep the "show advanced commands" button in the same scroll position.
-    const scrollHeightDelta = container.scrollHeight - scrollHeightBefore;
-    if (scrollHeightDelta > 0) {
-      container.scrollTop += scrollHeightDelta;
-    }
+  // "Clicks" the commands, so that the keys for scrolling scroll them.
+  focusCommands() {
+    DomUtils.simulateClick(document.querySelector("#commands-section"));
   },
 
+  // Advanced commands are hidden by default so they don't overwhelm new and casual users.
   showAdvancedCommands(visible) {
-    const caption = visible ? "Hide advanced commands" : "Show advanced commands";
-    document.querySelector("#toggle-advanced a").textContent = caption;
-    if (visible) {
-      Page.dialogElement.classList.add("show-advanced");
-    } else {
-      Page.dialogElement.classList.remove("show-advanced");
-    }
+    document.querySelector("#toggle-advanced").checked = visible;
+    this.dialogElement.classList.toggle("show-advanced", visible);
   },
 };
 
@@ -211,7 +212,7 @@ const testEnv = globalThis.window == null;
 if (!testEnv) {
   document.addEventListener("DOMContentLoaded", async () => {
     await Settings.onLoaded();
-    DomUtils.injectUserCss(); // Manually inject custom user styles.
+    DomUtils.injectThemeCss(); // Manually inject custom user styles.
   });
   init();
 }

@@ -90,6 +90,7 @@ globalThis.chrome = {
     getManifest() {
       return chrome._getManifest();
     },
+    sendMessage: withPromise(() => {}),
     onConnect: {
       addListener() {
         return true;

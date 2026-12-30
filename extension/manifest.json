@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Vimpala",
-  "version": "1.0.0",
-  "description": "Browse Safari from the keyboard, in the spirit of Vim.",
+  "version": "1.1.0",
+  "description": "Browse Safari from the keyboard. Scroll, open links, switch tabs and search without the mouse.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -46,6 +46,7 @@
         "lib/rect.js",
         "lib/handler_stack.js",
         "lib/settings.js",
+        "lib/themes.js",
         "lib/find_mode_history.js",
         "content_scripts/mode.js",
         "content_scripts/ui_component.js",

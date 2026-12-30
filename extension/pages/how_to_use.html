@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>How to Use Vimpala</title>
+    <link rel="stylesheet" type="text/css" href="../content_scripts/vimium.css" />
+    <link rel="stylesheet" type="text/css" href="glass.css" />
+    <link rel="stylesheet" type="text/css" href="how_to_use.css" />
+    <!-- This comes before the content scripts, so that it sees key presses before they're handled. -->
+    <script src="how_to_use.js" type="module"></script>
+    <script src="all_content_scripts.js" type="module"></script>
+  </head>
+
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="impala" viewBox="0 0 200 200">
+        <g fill="none" stroke="var(--horn, #3b2a20)" stroke-width="4.5" stroke-linecap="round">
+          <path d="M147 47C136 34 152 24 141 5" />
+          <path d="M153 47C144 34 162 26 154 7" />
+        </g>
+        <g fill="none" stroke="var(--far, #8a4a22)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M70 118L63 146 69 184" />
+          <path d="M114 120L111 150 113 184" />
+        </g>
+        <path d="M46 98C38 104 38 116 42 126" fill="none" stroke="var(--far, #8a4a22)" stroke-width="5" stroke-linecap="round" />
+        <path fill="var(--coat, #b9652d)" d="M46 96C52 84 78 86 96 88 112 88 122 82 130 68L138 52C142 45 154 44 160 51L176 65C180 69 178 75 172 75L157 74C152 76 149 82 147 90 143 108 136 122 122 126 104 131 78 131 62 125 48 120 42 108 46 96z" />
+        <path fill="var(--belly, #f3dcc0)" d="M66 126C82 131 106 131 122 126 128 124 132 120 136 113 116 119 88 121 62 117 61 121 63 124 66 126z" />
+        <g fill="none" stroke="var(--coat, #b9652d)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M58 112L48 144 56 184" />
+          <path d="M126 116L126 150 129 184" />
+        </g>
+        <path fill="var(--far, #8a4a22)" d="M141 52C130 50 124 44 123 36 132 37 141 43 145 50z" />
+        <circle cx="157" cy="59" r="2.8" fill="var(--horn, #3b2a20)" />
+        <path fill="var(--horn, #3b2a20)" d="M170 63c4 0 8 4 7 8-3 2-7-1-7-8z" />
+      </symbol>
+      <symbol id="acacia" viewBox="0 0 200 160">
+        <path d="M97 160C100 120 98 100 78 70M101 124C108 100 122 84 136 66M98 100C98 84 104 72 106 58" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" />
+        <path fill="currentColor" d="M8 62C14 44 42 42 56 36 76 22 118 20 136 32 156 34 186 42 192 60 170 70 140 64 118 68 88 72 34 74 8 62z" />
+      </symbol>
+    </svg>
+
+    <div id="scene" aria-hidden="true">
+      <div id="sun"></div>
+      <svg id="hills" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice">
+        <path fill="var(--hill-1)" d="M0 210C180 130 330 170 520 190 740 214 860 110 1080 140 1240 160 1340 190 1440 170V420H0z" />
+        <path fill="var(--hill-2)" d="M0 280C220 220 420 262 660 270 900 278 1120 214 1440 262V420H0z" />
+        <g color="var(--tree)">
+          <use href="#acacia" x="1050" y="118" width="190" height="152" />
+          <use href="#acacia" x="150" y="172" width="110" height="88" />
+        </g>
+        <g style="--coat: var(--tree); --far: var(--tree); --horn: var(--tree); --belly: var(--tree)">
+          <use href="#impala" x="820" y="206" width="58" height="58" />
+          <use href="#impala" x="880" y="214" width="48" height="48" />
+          <use href="#impala" x="955" y="204" width="56" height="56" />
+        </g>
+        <path fill="var(--hill-3)" d="M0 344C260 292 520 340 800 336 1060 332 1240 300 1440 330V420H0z" />
+      </svg>
+    </div>
+
+    <div id="progress" class="glass" role="status">
+      <div id="trail"><svg id="runner" viewBox="0 0 200 200"><use href="#impala" /></svg></div>
+      <span id="count"></span>
+    </div>
+
+    <main>
+      <header>
+        <h1>Welcome to the savanna</h1>
+        <p>
+          Vimpala lets you browse Safari from the keyboard, as nimbly as an impala. This page takes two
+          minutes, and everything on it is real, so try the keys as you go.
+        </p>
+        <p class="start">Press <kbd data-key="j">j</kbd> a few times to set off.</p>
+      </header>
+
+      <section data-step="scroll">
+        <h2>Follow the path</h2>
+        <p>Keep your fingers where they are. <kbd>j</kbd> goes down and <kbd>k</kbd> goes up. For longer strides, <kbd>d</kbd> and <kbd>u</kbd> go half a page.</p>
+        <div class="keys">
+          <kbd data-key="j">j</kbd><kbd data-key="k">k</kbd><kbd data-key="d">d</kbd><kbd data-key="u">u</kbd>
+        </div>
+      </section>
+
+      <section data-step="sideways">
+        <h2>Wander sideways</h2>
+        <p>On wide pages, <kbd>h</kbd> scrolls left and <kbd>l</kbd> scrolls right. This page isn't wide, so here they walk the impala.</p>
+        <div id="meadow"><svg id="walker" viewBox="0 0 200 200"><use href="#impala" /></svg></div>
+        <div class="keys"><kbd data-key="h">h</kbd><kbd data-key="l">l</kbd></div>
+      </section>
+
+      <section data-step="link">
+        <h2>Leap to any link</h2>
+        <p>Press <kbd>f</kbd>, and everything you can click gets a label. Type a label's letters to leap there. Choose where to go:</p>
+        <p class="places">
+          <a href="#">The waterhole</a>
+          <a href="#">The shade of the acacia</a>
+          <a href="#">The tall grass</a>
+        </p>
+        <p id="arrival" role="status" hidden></p>
+        <p class="tip"><kbd>F</kbd> opens a link in a new tab instead. <kbd>esc</kbd> hides the labels.</p>
+        <div class="keys"><kbd data-key="f">f</kbd></div>
+      </section>
+
+      <section data-step="vomnibar">
+        <h2>See the whole plain</h2>
+        <p>Press <kbd>o</kbd> to open the Vomnibar, one field for addresses, searches and open tabs. Look around, then press <kbd>esc</kbd> to come back.</p>
+        <p class="tip"><kbd>O</kbd> opens what you choose in a new tab, and <kbd>T</kbd> searches only your tabs.</p>
+        <div class="keys"><kbd data-key="o">o</kbd></div>
+      </section>
+
+      <section data-step="find">
+        <h2>Spot the leopard</h2>
+        <p>Press <kbd>/</kbd>, type <b>leopard</b> and press <kbd>return</kbd>. Then <kbd>n</kbd> goes to the next match, and <kbd>N</kbd> to the one before.</p>
+        <p class="story">A leopard rests in the acacia at noon. The herd grazes on, because a leopard that you can see is seldom the one to fear. By dusk the branch is empty, and every ear turns to find the leopard.</p>
+        <div class="keys"><kbd data-key="/">/</kbd><kbd data-key="n">n</kbd></div>
+      </section>
+
+      <section data-step="jump">
+        <h2>Take the great leap</h2>
+        <p><kbd>G</kbd> jumps to the end of a page, and <kbd>gg</kbd> back to the start. Try both, then press <kbd>G</kbd> again to return here.</p>
+        <div class="keys"><kbd data-key="G">G</kbd><kbd data-key="gg">gg</kbd></div>
+      </section>
+
+      <section>
+        <img class="photo" src="images/impala-herd.jpg" width="1280" height="853" alt="A herd of impalas in long grass. A small bird rides on the back of the nearest one.">
+        <h2>Run with the herd</h2>
+        <p>These work on any website. They'd take you away from here, so save them for later.</p>
+        <dl>
+          <div><dt><kbd>J</kbd> <kbd>K</kbd></dt><dd>Go to the tab on the left, or on the right</dd></div>
+          <div><dt><kbd>t</kbd></dt><dd>Open a new tab</dd></div>
+          <div><dt><kbd>x</kbd> <kbd>X</kbd></dt><dd>Close this tab, or bring back the last one</dd></div>
+          <div><dt><kbd>H</kbd> <kbd>L</kbd></dt><dd>Go back, or forward</dd></div>
+          <div><dt><kbd>r</kbd></dt><dd>Reload the page</dd></div>
+          <div><dt><kbd>yy</kbd> <kbd>p</kbd></dt><dd>Copy this page's address, or open the one you copied</dd></div>
+        </dl>
+        <p class="tip">While you type in a field, your keys go there as usual. Press <kbd>esc</kbd> to leave the field and use them for Vimpala again.</p>
+      </section>
+
+      <section data-step="help">
+        <h2>Never get lost</h2>
+        <p>There's no need to remember all this. Press <kbd>?</kbd> on any website, and the keys are right there. Press <kbd>esc</kbd> to close them.</p>
+        <div class="keys"><kbd data-key="?">?</kbd></div>
+      </section>
+
+      <footer>
+        <img class="photo" src="images/impala-oxpecker.jpg" width="1280" height="853" alt="An impala with its nose in the air, and a red-billed bird standing on its head.">
+        <h2 id="ending">The savanna is yours</h2>
+        <p>Safari doesn't let extensions run on its own pages, such as the Start Page. Everywhere else, you're ready.</p>
+        <p class="links">
+          <a href="command_listing.html">All Commands</a>
+          <a href="options.html">Settings</a>
+          <a href="options.html#appearance">Choose a Theme</a>
+        </p>
+        <p class="tip">These are the original keys. If you've changed yours, press <kbd>?</kbd> to see them. To come back here, click Vimpala's icon in Safari's toolbar.</p>
+        <p class="credit">
+          Photos of <a href="https://commons.wikimedia.org/wiki/File:Impala_(Aepyceros_melampus)_female_with_red-billed_oxpecker_Kruger.jpg" target="_blank">the herd</a> and
+          <a href="https://commons.wikimedia.org/wiki/File:Red-billed_oxpecker_(Buphagus_erythrorhynchus)_on_impala_(Aepyceros_melampus).jpg" target="_blank">the impala with an oxpecker</a> by Charles J. Sharp, resized and
+          cropped, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>

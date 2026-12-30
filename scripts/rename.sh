@@ -13,7 +13,7 @@ lower() { printf %s "$1" | tr '[:upper:]' '[:lower:]'; }
 old_lower=$(lower "$old")
 new_lower=$(lower "$new")
 project=$(ls -d xcode/*/*.xcodeproj)/project.pbxproj
-old_id=$(sed -n 's/.*PRODUCT_BUNDLE_IDENTIFIER = "*\([^";]*\)\.Extension"*;.*/\1/p' "$project" | head -1)
+old_id=$(sed -n 's/.*PRODUCT_BUNDLE_IDENTIFIER = "*\([^";]*\)\.Extension"*;.*/\1/p' "$project" | grep -v '\.dev$' | head -1)
 new_id=${2:-${old_id%.*}.$new_lower}
 
 # Contents. The placeholder keeps a new identifier from being changed by the other replacements.

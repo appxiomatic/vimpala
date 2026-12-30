@@ -40,6 +40,18 @@ context("vomnibar page", () => {
     ui = vomnibarPage.ui;
   });
 
+  should("explain what to type while there's nothing to choose", async () => {
+    const guide = () => document.querySelector("#guide").textContent;
+    assert.isTrue(guide().includes("Type an address"));
+    ui.setQuery("impala");
+    await ui.update();
+    assert.isTrue(guide().includes("to search for this"));
+    ui.setCompleterName("tabs");
+    ui.setQuery("impala");
+    await ui.update();
+    assert.isTrue(guide().includes("No open tabs match"));
+  });
+
   should("hide when escape is pressed", async () => {
     ui.setQuery("www.example.com");
     // Here we assert that the dialog has been reset when esc is pressed, which happens as part of

@@ -1,285 +1,451 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title>Vimpala Options</title>
+    <title>Vimpala Settings</title>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <link rel="stylesheet" type="text/css" href="options.css">
     <link rel="stylesheet" type="text/css" href="../content_scripts/vimium.css" />
+    <link rel="stylesheet" type="text/css" href="glass.css">
+    <link rel="stylesheet" type="text/css" href="options.css">
     <script src="options.js" type="module"></script>
   </head>
 
-  <body class="vimium-body">
-    <div id="wrapper">
-      <header>Vimpala Options</header>
+  <body class="with-sidebar">
+    <nav id="sidebar" class="glass" aria-label="Settings">
+      <div id="app-name"><img src="../icons/icon128.png" alt="">Vimpala</div>
+      <a href="#general" style="--tile: #8e8e93">
+        <svg viewBox="0 0 16 16"><path d="M2.5 5h5M11.5 5h2M2.5 11h2M8.5 11h5" /><circle cx="9.5" cy="5" r="1.8" /><circle cx="6.5" cy="11" r="1.8" /></svg>
+        General
+      </a>
+      <a href="#appearance" style="--tile: #5e5ce6">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" /><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor" /></svg>
+        Appearance
+      </a>
+      <a href="#search" style="--tile: #007aff">
+        <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2" /><path d="M10.2 10.2l3.3 3.3" /></svg>
+        Search
+      </a>
+      <a href="#websites" style="--tile: #ff3b30">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" /><path d="M4.2 4.2l7.6 7.6" /></svg>
+        Excluded Websites
+      </a>
+      <a href="#advanced" style="--tile: #34a853">
+        <svg viewBox="0 0 16 16"><path d="M5 4.5L1.8 8 5 11.5M11 4.5L14.2 8 11 11.5M9.2 3.5l-2.4 9" /></svg>
+        Advanced
+      </a>
+      <a id="commands-link" href="command_listing.html" target="_blank" style="--tile: #636366">
+        <svg viewBox="0 0 16 16"><path d="M8 4.200C6.5 3.2 4.5 3 2.5 3v9c2 0 4 .2 5.5 1.200C9.5 12.2 11.5 12 13.5 12V3c-2 0-4 .2-5.5 1.200zM8 4.200v9" /></svg>
+        All Commands
+      </a>
+    </nav>
+
+    <main>
       <input type="hidden" name="settingsVersion" />
 
-      <div id="settings-grid-container">
-        <h2>Excluded URLs and keys</h2>
-        <div>
-          <div id="exclusion-scroll-box">
-            <table id="exclusion-rules">
-              <tr>
-                <td><span class="exclusion-header-text">Patterns</span></td>
-                <td><span class="exclusion-header-text">Keys to exclude</span></td>
-              </tr>
-            </table>
-          </div>
-          <button id="exclusion-add-button">Add rule</button>
-        </div>
-        <div class="example">
-          Disable Vimpala on URLs.<br>
-          "Patterns" are URL regular expressions. <code>*</code> will match zero or more characters.
-          <br>
-          "Keys": Vimpala will exclude these keys and pass them through to the page.
-        </div>
+      <section id="pane-general">
+        <h1>General</h1>
 
-        <h2>Custom key mappings</h2>
-        <textarea name="keyMappings" type="text" spellcheck="false"></textarea>
-        <div class="example">
-          Example syntax:<br>
-          <pre id="exampleKeyMapping">
-map j scrollDown
-map z2 setZoom level=2
-unmap j
-unmapAll
-" this is a comment
-# this is also a comment</pre>
-          <a href="/pages/command_listing.html" target="_blank">See all available commands</a>.
-        </div>
+        <h2>Link Hints</h2>
+        <p class="note above">
+          Press <kbd>f</kbd> on a page to label its links, then type a label to open the link.
+        </p>
 
-        <h2>Custom search engines</h2>
-        <textarea name="searchEngines" spellcheck="false"></textarea>
-        <div class="example">
-          Add search-engine shortcuts to the Vomnibar. Format:<br>
-          <pre>
-a: http://a.com/?q=%s
-b: http://b.com/?q=%s description
-" this is a comment
-# this is also a comment</pre>
-          %s is replaced with the search terms. <br>
-          For search completion, see <a href="doc_search_completion.html" target="_blank">here</a>.
-        </div>
-
-        <h2>Default search engine</h2>
-        <input name="searchUrl" type="text" spellcheck="false" />
-        <div class="example">
-          Used when the text typed in the Vomnibar isn't a URL. Safari doesn't tell extensions which
-          search engine you've chosen, so set it here.
-        </div>
-
-        <h2>History</h2>
-        <label class="boolean-label">
-          <input name="rememberHistory" type="checkbox" />
-          Remember visited pages, to search them in the Vomnibar
-        </label>
-        <div class="example">
-          Safari doesn't share its history with extensions, so Vimpala keeps its own list. It never
-          leaves this Mac and excludes private windows. Clearing Safari's history doesn't clear this
-          list; turning this option off does.
-        </div>
-
-        <h2>New tab URL</h2>
-        <div id="new-tab-url-container">
-          <input
-            id="vimiumNewTabPage"
-            type="radio"
-            name="newTabDestination"
-            value="vimiumNewTabPage"
-          />
-          <label for="vimiumNewTabPage">Vimpala blank new tab page</label>
-          <div id="openVomnibarContainer">
-            <input id="openVomnibarOnNewTabPage" type="checkbox" name="openVomnibarOnNewTabPage">
-            <label for="openVomnibarOnNewTabPage">Open the Vomnibar when the page loads</label>
-          </div>
-          <input
-            id="browserNewTabPage"
-            type="radio"
-            name="newTabDestination"
-            value="browserNewTabPage"
-          />
-          <label for="browserNewTabPage">Safari's new tab page</label>
-          <input id="customUrl" type="radio" name="newTabDestination" value="customUrl" />
-          <label for="customUrl">Custom URL</label>
-          <input type="text" name="newTabCustomUrl" style="display: none" />
-        </div>
-        <div class="example">
-          The page to open when using the "create new tab" command. Extensions can't run on Safari's
-          own Start Page, so Vimpala's keys don't work there.
-        </div>
-
-        <header>Advanced Options</header>
-
-        <h2>Scroll step size</h2>
-        <span>
-          <input name="scrollStepSize" type="number" />px
-        </span>
-        <div class="example">
-          The size for basic movements (usually j/k/h/l).
-        </div>
-
-        <div id="link-hint-characters-container">
-          <h2>Characters used for link hints</h2>
-          <div class="link-hint-characters-field">
-            <input name="linkHintCharacters" type="text" />
-            <div class="example reset-link"><a href="#">Reset</a></div>
-          </div>
-          <div class="example">
-            The characters placed next to each link after typing "f" to enter link-hint mode.
-          </div>
-        </div>
-
-        <div id="link-hint-numbers-container">
-          <h2>Numbers used for link hints</h2>
-          <div class="link-hint-characters-field">
-            <input name="linkHintNumbers" type="text" />
-            <div class="example reset-link"><a href="#">Reset</a></div>
-          </div>
-          <div class="example">
-            The characters placed next to each link after typing "f" to enter link-hint mode.
-          </div>
-        </div>
-
-        <div class="spacer"></div>
-
-        <label class="boolean-label">
-          <input name="smoothScroll" type="checkbox" />
-          Use smooth scrolling</label>
-        <div class="example"></div>
-
-        <h2></h2>
-        <label class="boolean-label">
-          <input name="filterLinkHints" type="checkbox" />
-          Use the link's name and characters for link-hint filtering
-        </label>
-        <div class="example">
-          In link-hint mode, this option lets you select a link by typing its text.
-        </div>
-
-        <div id="wait-for-enter">
-          <h2></h2>
-          <label class="boolean-label">
-            <input name="waitForEnterForFilteredHints" type="checkbox" />
-            Require <tt>Enter</tt> when filtering hints
+        <div class="group">
+          <label class="row">
+            <span>
+              Select links by typing their text
+              <small>Labels are numbers, and letters narrow down the links.</small>
+            </span>
+            <input name="filterLinkHints" type="checkbox" switch />
           </label>
-          <div class="example">
-            You activate the link with <tt>Enter</tt>, <em>always</em>; so you never accidentally
-            type Vimpala commands.
+          <label class="row" id="wait-for-enter">
+            <span>
+              Always press Return to open a link
+              <small>Keeps extra typing from running commands once a single link is left.</small>
+            </span>
+            <input name="waitForEnterForFilteredHints" type="checkbox" switch />
+          </label>
+        </div>
+
+        <div class="group">
+          <div class="row" id="link-hint-characters-container">
+            <label for="linkHintCharacters">
+              Characters <small>Labels are made of these.</small>
+            </label>
+            <input id="linkHintCharacters" name="linkHintCharacters" type="text" class="code" spellcheck="false" autocapitalize="off" autocorrect="off" />
+            <button class="reset" type="button" data-reset="linkHintCharacters">Reset</button>
+          </div>
+          <div class="row" id="link-hint-numbers-container">
+            <label for="linkHintNumbers">
+              Numbers <small>Labels are made of these.</small>
+            </label>
+            <input id="linkHintNumbers" name="linkHintNumbers" type="text" class="code" spellcheck="false" autocapitalize="off" autocorrect="off" />
+            <button class="reset" type="button" data-reset="linkHintNumbers">Reset</button>
+          </div>
+        </div>
+        <p class="note">Choose their colors and size in <a href="#appearance">Appearance</a>.</p>
+
+        <h2>Scrolling</h2>
+        <div class="group">
+          <label class="row">
+            <span>Smooth scrolling</span>
+            <input name="smoothScroll" type="checkbox" switch />
+          </label>
+          <label class="row">
+            <span>Distance <small>How far <kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd> scroll.</small></span>
+            <span class="with-unit">
+              <input name="scrollStepSize" type="number" min="1" inputmode="numeric" /> px
+            </span>
+          </label>
+        </div>
+
+        <h2>New Tabs</h2>
+        <div class="group">
+          <label class="row">
+            <span>Open new tabs with</span>
+            <select name="newTabDestination">
+              <option value="vimiumNewTabPage">Vimpala's blank page</option>
+              <option value="browserNewTabPage">Safari's new tab page</option>
+              <option value="customUrl">Custom URL</option>
+            </select>
+          </label>
+          <label class="row" id="openVomnibarContainer">
+            <span>Show the Vomnibar in new tabs</span>
+            <input name="openVomnibarOnNewTabPage" type="checkbox" switch />
+          </label>
+          <label class="row" id="newTabCustomUrlContainer">
+            <span>URL</span>
+            <input name="newTabCustomUrl" type="text" inputmode="url" placeholder="https://example.com" spellcheck="false" autocapitalize="off" autocorrect="off" />
+          </label>
+        </div>
+        <p class="note">
+          For tabs opened with <kbd>t</kbd>. Extensions can't run on Safari's own Start Page, so
+          Vimpala's keys don't work there.
+        </p>
+
+        <h2>Pages</h2>
+        <div class="group">
+          <label class="row">
+            <span>
+              Keep pages from taking the focus
+              <small>Stops pages from selecting a text field as they load.</small>
+            </span>
+            <input name="grabBackFocus" type="checkbox" switch />
+          </label>
+          <label class="row">
+            <span>
+              Hide the insert mode indicator
+              <small>Doesn't show a message at the bottom of the page during insert mode.</small>
+            </span>
+            <input name="hideHud" type="checkbox" switch />
+          </label>
+        </div>
+
+        <h2 id="keyboard">Keyboard</h2>
+        <div class="group">
+          <label class="row">
+            <span>
+              Ignore the keyboard layout
+              <small>Treats keys as on a US QWERTY keyboard. Useful for non-Latin layouts.</small>
+            </span>
+            <input name="ignoreKeyboardLayout" type="checkbox" switch />
+          </label>
+        </div>
+
+        <h2 id="key-mappings-label">Custom Keys</h2>
+        <div class="group">
+          <div class="row">
+            <textarea name="keyMappings" class="code" aria-labelledby="key-mappings-label" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+          </div>
+        </div>
+        <div class="note">
+          <p>One per line. <a href="command_listing.html" target="_blank">See all commands</a></p>
+          <dl>
+            <dt>map j scrollDown</dt><dd>Assign a key to a command</dd>
+            <dt>map z2 setZoom level=2</dt><dd>With an option</dd>
+            <dt>unmap j</dt><dd>Remove a key</dd>
+            <dt>unmapAll</dt><dd>Remove every key</dd>
+            <dt># or "</dt><dd>Start a comment</dd>
+          </dl>
+        </div>
+      </section>
+
+      <section id="pane-appearance">
+        <h1>Appearance</h1>
+
+        <div id="preview" role="img" aria-label="A preview of the theme">
+          <p>
+            <strong>Savanna Notes</strong>
+            <span class="preview-link">Animals</span>
+            <span class="preview-link">Places</span>
+            <span class="preview-link">Journal</span>
+          </p>
+          <div id="preview-vomnibar" class="glass">
+            <div class="input">
+              <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" /><path d="M10.5 10.500L14 14" /></svg>
+              impala
+            </div>
+            <div class="results">
+              <div class="selected">
+                <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" /><path d="M8 4.700V8l2.3 1.3" /></svg>
+                <span><b>Impala</b> facts <small>savanna.example/impala</small></span>
+              </div>
+              <div>
+                <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" /><path d="M10.5 10.500L14 14" /></svg>
+                <span><b>Impala</b> migration <small>Wikipedia</small></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p id="preview-credit">
+          <a href="https://commons.wikimedia.org/wiki/File:Impala_(Aepyceros_melampus)_female_with_red-billed_oxpecker_Kruger.jpg" target="_blank">Photo</a> by Charles J. Sharp, cropped,
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>
+        </p>
+
+        <div class="group">
+          <div class="row">
+            <span id="appearance-label">Mode</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="appearance-label">
+              <label><input type="radio" name="appearance" value="auto">Auto</label>
+              <label><input type="radio" name="appearance" value="light">Light</label>
+              <label><input type="radio" name="appearance" value="dark">Dark</label>
+            </div>
           </div>
         </div>
 
-        <h2></h2>
-        <label class="boolean-label">
-          <input name="grabBackFocus" type="checkbox" />
-          Don't let pages steal the focus on load
-        </label>
-        <div class="example">
-          Prevent pages from focusing an input on load (e.g. Google, Bing, etc.).
+        <h2 id="theme-label">Theme</h2>
+        <div id="themes" role="radiogroup" aria-labelledby="theme-label"></div>
+        <p class="note">
+          Themes color the link hints, the Vomnibar, the help and the status messages.
+        </p>
+
+        <h2>Link Hints</h2>
+        <div class="group">
+          <div class="row">
+            <span id="hint-size-label">Size</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="hint-size-label">
+              <label><input type="radio" name="hintSize" value="small">Small</label>
+              <label><input type="radio" name="hintSize" value="medium">Medium</label>
+              <label><input type="radio" name="hintSize" value="large">Large</label>
+            </div>
+          </div>
+          <label class="row">
+            <span>Use custom colors</span>
+            <input name="customHintColors" type="checkbox" switch />
+          </label>
+          <label class="row custom-hint-color">
+            <span>Background</span>
+            <input name="hintBackgroundColor" type="color" />
+          </label>
+          <label class="row custom-hint-color">
+            <span>Text</span>
+            <input name="hintTextColor" type="color" />
+          </label>
+        </div>
+        <p class="note" id="custom-css-note">
+          Your custom CSS also styles link hints, and takes precedence over these settings.
+        </p>
+
+        <div class="group">
+          <a class="row link" href="#advanced/custom-css">
+            <span>
+              Want to customize more?
+              <small>Write your own CSS in the Advanced section.</small>
+            </span>
+            <svg class="chevron" viewBox="0 0 16 16"><path d="M6 3.500L10.5 8 6 12.5" /></svg>
+          </a>
+        </div>
+      </section>
+
+      <section id="pane-search">
+        <h1>Search</h1>
+
+        <div class="group">
+          <label class="row">
+            <span>Search engine</span>
+            <select id="search-engine">
+              <option value="https://www.google.com/search?q=">Google</option>
+              <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
+              <option value="https://www.bing.com/search?q=">Bing</option>
+              <option value="https://search.brave.com/search?q=">Brave Search</option>
+              <option value="https://www.ecosia.org/search?q=">Ecosia</option>
+              <option value="https://kagi.com/search?q=">Kagi</option>
+              <option value="https://www.startpage.com/do/search?q=">Startpage</option>
+              <option value="">Custom</option>
+            </select>
+          </label>
+          <label class="row" id="search-url-container">
+            <span>URL <small>The search terms are added to its end.</small></span>
+            <input name="searchUrl" type="text" inputmode="url" spellcheck="false" autocapitalize="off" autocorrect="off" />
+          </label>
+        </div>
+        <p class="note">
+          The Vomnibar uses this for text which isn't a URL. Safari doesn't tell extensions which
+          search engine you've chosen, so choose it here too.
+        </p>
+
+        <div class="group">
+          <label class="row">
+            <span>
+              Remember visited pages
+              <small>Lets you search them in the Vomnibar.</small>
+            </span>
+            <input name="rememberHistory" type="checkbox" switch />
+          </label>
+          <div class="row" id="page-history">
+            <span>Remembered pages <small id="page-history-count" role="status"></small></span>
+            <button id="clear-page-history" type="button">Clear…</button>
+          </div>
+        </div>
+        <p class="note">
+          Safari doesn't share its history with extensions, so Vimpala keeps its own list. It never
+          leaves this device, and excludes private windows. Clearing Safari's history doesn't clear
+          this list, so clear it here too. Turning this off also erases it.
+        </p>
+
+        <h2 id="search-engines-label">Search Shortcuts</h2>
+        <div class="group">
+          <div class="row">
+            <textarea name="searchEngines" class="code" aria-labelledby="search-engines-label" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+          </div>
+        </div>
+        <div class="note">
+          <p>
+            One per line. <code>%s</code> stands for the search terms.
+            <a href="doc_search_completion.html" target="_blank">About search suggestions</a>
+          </p>
+          <dl>
+            <dt>w: https://example.com/?q=%s Example</dt>
+            <dd>Type <kbd>w</kbd> and a space in the Vomnibar to search Example</dd>
+          </dl>
         </div>
 
-        <h2></h2>
-        <label class="boolean-label">
-          <input name="hideHud" type="checkbox" />
-          Hide the Heads Up Display (HUD) in insert mode
-        </label>
-        <div class="example">
-          When enabled, the HUD will not be displayed in insert mode.
+        <h2>Find on Page</h2>
+        <div class="group">
+          <label class="row">
+            <span>
+              Use regular expressions
+              <small>Add <code>\R</code> to a search to look for plain text instead.</small>
+            </span>
+            <input name="regexFindMode" type="checkbox" switch />
+          </label>
         </div>
+      </section>
 
-        <h2></h2>
-        <label class="boolean-label">
-          <input name="regexFindMode" type="checkbox" />
-          Treat find queries as JavaScript regular expressions
-        </label>
-        <div class="example">
-          Switch back to plain find mode by using the <code>\R</code> escape sequence.
-        </div>
+      <section id="pane-websites">
+        <h1>Excluded Websites</h1>
+        <p class="intro">
+          Turn Vimpala off on some websites, or have it ignore some keys there so that the
+          website's own shortcuts work.
+        </p>
 
-        <h2></h2>
-        <label class="boolean-label">
-          <input name="ignoreKeyboardLayout" type="checkbox" />
-          Ignore keyboard layout
-        </label>
-        <div class="example">
-          This forces the use of <code>en-US</code> QWERTY layout and can be helpful for non-Latin
-          keyboards.
+        <div class="group">
+          <table id="exclusion-rules">
+            <thead>
+              <tr>
+                <th>Website</th>
+                <th>Keys to Ignore</th>
+                <th></th>
+              </tr>
+            </thead>
+          </table>
         </div>
+        <div class="actions">
+          <button id="exclusion-add-button" type="button">Add Website</button>
+        </div>
+        <p class="note">
+          In a website's address, <code>*</code> stands for any text, such as
+          <code>https?://mail.google.com/*</code>. Regular expressions work too. List the keys to ignore there,
+          such as <code>jk</code>, or leave the field empty to turn Vimpala off.
+        </p>
+      </section>
 
-        <h2>Previous patterns</h2>
-        <div>
-          <input name="previousPatterns" type="text" />
-          <div class="example reset-link"><a href="#">Reset</a></div>
-        </div>
-        <div class="example">
-          The "navigate to previous page" command uses these patterns to find the link to follow.
-        </div>
+      <section id="pane-advanced">
+        <h1>Advanced</h1>
 
-        <h2>Next patterns</h2>
-        <div>
-          <input name="nextPatterns" type="text" />
-          <div class="example reset-link"><a href="#">Reset</a></div>
+        <h2>Previous and Next Links</h2>
+        <div class="group">
+          <div class="row stacked">
+            <label for="previousPatterns">Previous page</label>
+            <button class="reset" type="button" data-reset="previousPatterns">Reset</button>
+            <input id="previousPatterns" name="previousPatterns" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" />
+          </div>
+          <div class="row stacked">
+            <label for="nextPatterns">Next page</label>
+            <button class="reset" type="button" data-reset="nextPatterns">Reset</button>
+            <input id="nextPatterns" name="nextPatterns" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" />
+          </div>
         </div>
-        <div class="example">
-          The "navigate to next page" command uses these patterns to find the link to follow.
-        </div>
+        <p class="note">
+          <kbd>[[</kbd> and <kbd>]]</kbd> follow the first link with one of these texts.
+        </p>
 
-        <h2>CSS for Vimpala UI</h2>
-        <div>
-          <textarea
-            name="userDefinedLinkHintCss"
-            class="code"
-            type="text"
-            spellcheck="false"
-          ></textarea>
-          <div class="example reset-link"><a href="#">Reset</a></div>
+        <h2 id="custom-css">Custom CSS</h2>
+        <div class="group">
+          <div class="row">
+            <textarea
+              name="userDefinedLinkHintCss"
+              class="code"
+              aria-labelledby="custom-css"
+              spellcheck="false"
+              autocapitalize="off"
+              autocorrect="off"
+              placeholder="div > .vimiumHintMarker span {
+  font-family: ui-monospace;
+}"
+            ></textarea>
+          </div>
         </div>
-        <div class="example">
-          These styles are applied to link hints, the Vomnibar, the help dialog, the exclusions
-          pop-up and the HUD.<br>
-          By default, this CSS is used to style the characters next to each link hint.<br>
-          <br>
-          These styles are used in addition to and take precedence over Vimpala's default styles.
-        </div>
-
-        <header>Backup and Restore</header>
+        <p class="note">
+          Applies to the link hints, the Vomnibar, the help and the status messages, after the
+          <a href="#appearance">theme</a>.
+        </p>
 
         <h2>Backup</h2>
-        <a id="download-backup" download="vimpala-options.json" href="#">Download backup</a>
-        <div class="example">Download a backup of your settings.</div>
-
-        <h2>Restore</h2>
-        <input id="upload-backup" type="file" accept=".json" />
-        <div class="example">
-          Choose a backup file to restore. Backups made by Vimium work too.
-        </div>
-      </div>
-
-      <footer>
-        <div id="footer-content">
-          <div id="footer-help-text">
-            Type <strong>?</strong> to show the help dialog.
-            <br>
-            Type <strong id="shortcut-to-save-all"></strong> to save all options.
+        <div class="group">
+          <div class="row">
+            <span>Export settings to a file</span>
+            <a id="download-backup" class="button" download="vimpala-settings.json" href="#">Export…</a>
           </div>
-          <div id="footer-save-options">
-            <button id="save" disabled="disabled">No changes</button>
+          <div class="row">
+            <span>Import settings <small>Backups from Vimium work too.</small></span>
+            <label class="button">
+              Import…
+              <input id="upload-backup" class="visually-hidden" type="file" accept=".json" />
+            </label>
           </div>
         </div>
-      </footer>
-    </div>
+        <p class="note" id="backup-status" role="status"></p>
+      </section>
+    </main>
 
     <template id="exclusion-rule-template">
       <tr class="rule">
         <td>
-          <input type="text" name="pattern" spellcheck="false" placeholder="URL pattern" />
+          <input type="text" name="pattern" class="code" aria-label="Website" inputmode="url" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="https?://example.com/*" />
         </td>
         <td>
-          <input type="text" name="passKeys" spellcheck="false" placeholder="All" />
+          <input type="text" name="passKeys" class="code" aria-label="Keys" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="All" />
         </td>
         <td>
-          <input type="button" class="remove" value="&#x2716;" />
+          <button type="button" class="remove" aria-label="Remove">
+            <svg viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>
+          </button>
         </td>
       </tr>
+    </template>
+
+    <template id="theme-template">
+      <label class="theme">
+        <input type="radio" name="theme" class="visually-hidden">
+        <span class="swatch" aria-hidden="true">
+          <span class="field"></span>
+          <span class="line"><b></b><i></i></span>
+          <span class="line"><b></b><i></i></span>
+        </span>
+        <span class="name"></span>
+      </label>
     </template>
   </body>
 </html>

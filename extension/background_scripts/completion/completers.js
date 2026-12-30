@@ -504,6 +504,9 @@ export class Tab {
           tabId: tab.id,
           deDuplicate: false,
         });
+        if (tab.url?.startsWith(chrome.runtime.getURL(""))) {
+          suggestion.shortUrl = "Vimpala"; // The addresses of our own pages have a random ID.
+        }
         suggestion.relevancy = this.computeRelevancy(suggestion);
         return suggestion;
       })
@@ -707,6 +710,37 @@ export class Multi {
     }
 
     return dedupedSuggestions;
+  }
+}
+
+// What the Vomnibar suggests for "o". Before the user types, that's the tabs and pages they used last.
+export class Omni extends Multi {
+  constructor({ history, tabs, others }) {
+    super([history, tabs, ...others]);
+    this.history = history;
+    this.tabs = tabs;
+  }
+
+  async filter(request) {
+    if (request.queryTerms.length > 0) {
+      return await super.filter(request);
+    }
+    const tabs = (await this.tabs.filter(request))
+      .filter((s) => s.tabId != request.tabId && s.url)
+      .slice(0, 5);
+    // This is empty unless the user lets us remember the pages they visit.
+    const openUrls = new Set(tabs.map((s) => s.url));
+    const pages = (await this.history.filter({ ...request, seenTabToOpenCompletionList: true }))
+      .filter((s) => !openUrls.has(s.url) && s.url != request.tab?.url);
+    for (const s of pages) {
+      s.computeRelevancy();
+    }
+    pages.sort((a, b) => b.relevancy - a.relevancy);
+    const suggestions = [...tabs, ...pages.slice(0, 8 - tabs.length)];
+    for (const s of suggestions) {
+      s.generateHtml(request);
+    }
+    return suggestions;
   }
 }
 

@@ -1,147 +1,146 @@
+// The toolbar button's popup. It turns Vimpala off for the current website, or leaves some keys to it, by
+// changing the exclusion rules. The settings have an editor for all of the rules.
+
 import "../lib/utils.js";
-import "../lib/dom_utils.js";
 import "../lib/settings.js";
 
-import * as exclusionRulesEditor from "./exclusion_rules_editor.js";
+// Returns whether a rule applies to the URL. This is the same as in background_scripts/exclusions.js.
+function matches(rule, url) {
+  try {
+    return rule.pattern != "" && new RegExp("^" + rule.pattern.replace(/\*/g, ".*") + "$").test(url);
+  } catch {
+    return false;
+  }
+}
 
-const ActionPage = {
-  async init() {
-    // Is it possible for the current tab's URL to change while this action popup is open?
-    const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-    const activeTab = tabs[0];
-    this.tabUrl = activeTab.url;
+// Returns a pattern which matches the URL's website.
+export function getWebsitePattern(url) {
+  if (/^https?:\/\/./.test(url)) {
+    // Note: IPv6 host addresses contain "[" and "]", which must be escaped.
+    const host = url.split("/", 3)[2].replace("[", "\\[").replace("]", "\\]");
+    return `https?://${host}/*`;
+  } else if (/^[a-z]{3,}:\/\/./.test(url)) {
+    return url.split("/", 3).join("/") + "/*";
+  } else {
+    return url + "*";
+  }
+}
 
-    const hideUI = () => {
-      document.querySelector("#dialog-body").style.display = "none";
-      document.querySelector("footer").style.display = "none";
-    };
+// Describes how the rules affect the URL:
+// - isEnabled: whether any keys work.
+// - passKeys: the keys which are left to this website, by a rule which is only for it.
+// - otherRule: a rule for other pages too which turns Vimpala off here, if any. We don't change such rules
+//   from here, because that would affect other websites.
+// - otherPassKeys: the keys which such rules leave to the page.
+export function getState(rules, url) {
+  const pattern = getWebsitePattern(url);
+  const matching = rules.filter((rule) => matches(rule, url));
+  const others = matching.filter((rule) => rule.pattern != pattern);
+  return {
+    isEnabled: matching.every((rule) => rule.passKeys),
+    passKeys: matching.find((rule) => rule.pattern == pattern && rule.passKeys)?.passKeys ?? "",
+    otherRule: others.find((rule) => !rule.passKeys),
+    otherPassKeys: others.map((rule) => rule.passKeys).join(""),
+  };
+}
 
-    if (!await this.isVimiumInstalledInTab(activeTab.id)) {
-      hideUI();
-      document.querySelector("#not-enabled-error").style.display = "block";
-      return;
-    }
+// Returns the rules with this website's own replaced.
+export function setWebsiteRule(rules, url, { isEnabled, passKeys }) {
+  const pattern = getWebsitePattern(url);
+  const others = rules.filter((rule) => rule.pattern != pattern);
+  if (!isEnabled) {
+    return [...others, { passKeys: "", pattern }];
+  }
+  return passKeys ? [...others, { passKeys, pattern }] : others;
+}
 
-    document.querySelector("#optionsLink").href = chrome.runtime.getURL("pages/options.html");
+async function isRunningInTab(tabId) {
+  try {
+    // There is no handler in our content script for this message, but that's OK. If there's no content
+    // script in the tab, then sending any message is an error.
+    await chrome.tabs.sendMessage(tabId, { handler: "isVimiumInstalledInTab" });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
-    const saveButton = document.querySelector("#save");
-    saveButton.addEventListener("click", () => this.onSave());
+const $ = (selector) => document.querySelector(selector);
 
-    document.querySelector("#cancel").addEventListener("click", () => globalThis.close());
+function showStatus(text, className) {
+  $("#status").textContent = text;
+  $("#status").className = className;
+}
 
-    const onUpdated = () => {
-      saveButton.disabled = false;
-      saveButton.textContent = "Save changes";
-      this.syncEnabledKeysCaption();
-      this.showValidationErrors();
-    };
+export function render(url) {
+  const { isEnabled, passKeys, otherRule, otherPassKeys } = getState(
+    Settings.get("exclusionRules"),
+    url,
+  );
+  if (!isEnabled) {
+    showStatus("Off on this website", "off");
+  } else if (passKeys || otherPassKeys) {
+    showStatus(`On, except for ${Utils.distinctCharacters(passKeys + otherPassKeys)}`, "some");
+  } else {
+    showStatus("On", "on");
+  }
 
-    const defaultPatternForNewRules = this.generateDefaultPattern(this.tabUrl);
+  // Our own pages have a random ID as their host.
+  const isOurs = url.startsWith(chrome.runtime.getURL(""));
+  $("#hostname").textContent = isOurs ? "Vimpala's own pages" : url.split("/")[2] || url;
+  $("#enabled").checked = isEnabled;
+  $("#enabled").disabled = otherRule != null;
+  $("#pass-keys-container").hidden = !isEnabled;
+  if (document.activeElement != $("#pass-keys")) {
+    $("#pass-keys").value = passKeys;
+  }
 
-    document.querySelector("#add-first-rule").addEventListener(
-      "click",
-      () => {
-        exclusionRulesEditor.Editor.addRow(defaultPatternForNewRules);
-        this.showExclusionRulesEditor();
-        onUpdated();
-      },
-    );
+  const note = $("#other-rules");
+  note.hidden = !otherRule && !otherPassKeys;
+  const link = document.createElement("a");
+  link.href = "options.html#websites";
+  link.target = "_blank";
+  link.textContent = "Edit rules";
+  const reason = otherRule
+    ? `Turned off by the rule ${otherRule.pattern}, which is also for other pages. `
+    : `Other rules also ignore these keys here: ${otherPassKeys}. `;
+  note.replaceChildren(reason, link);
+}
 
-    exclusionRulesEditor.Editor.defaultPatternForNewRules = defaultPatternForNewRules;
-    exclusionRulesEditor.Editor.init();
-    exclusionRulesEditor.Editor.addEventListener("input", onUpdated);
-    const rules = Settings.get("exclusionRules").filter((r) =>
-      this.tabUrl.match(this.getPatternRegExp(r.pattern))
-    );
-    exclusionRulesEditor.Editor.setForm(rules);
-    this.syncEnabledKeysCaption();
-
-    if (rules.length > 0) {
-      this.showExclusionRulesEditor();
-    }
-  },
-
-  async isVimiumInstalledInTab(tabId) {
-    try {
-      // There is no handler in our content script for this message, but that's OK. We just want to
-      // see if sending any message triggers an error.
-      await chrome.tabs.sendMessage(tabId, { handler: "isVimiumInstalledInTab" });
-      return true;
-    } catch {
-      // If there's no content script running in the activeTab, we'll get a connection error.
-      return false;
-    }
-  },
-
-  showValidationErrors() {
-    const rows = document.querySelectorAll(".rule");
-    for (const row of rows) {
-      const pattern = row.querySelector("input[name=pattern]").value;
-      const regExp = this.getPatternRegExp(pattern);
-      const validationEl = row.querySelector(".validationMessage");
-      const patternMatchesUrl = this.tabUrl.match(regExp);
-      if (patternMatchesUrl) {
-        row.classList.remove("validationError");
-        validationEl.textContent = "";
-      } else {
-        row.classList.add("validationError");
-        validationEl.textContent = "Pattern does not match the current URL";
-      }
-    }
-  },
-
-  showExclusionRulesEditor() {
-    document.querySelector("#exclusions-container").style.display = "block";
-    document.querySelector("#add-first-rule-container").style.display = "none";
-  },
-
-  syncEnabledKeysCaption() {
-    let caption = "All";
-    const rules = exclusionRulesEditor.Editor.getRules();
-    if (rules.length > 0) {
-      const hasBlankPassKeysRule = rules.find((r) => r.passKeys.length == 0);
-      caption = hasBlankPassKeysRule ? "No" : "Some";
-    }
-    document.querySelector("#how-many-enabled").textContent = caption;
-  },
-
-  async onSave() {
-    let rules = await Settings.get("exclusionRules");
-    // Remove any rules which match the current URL, and replace them with this dialog's contents.
-    rules = rules.filter((r) => !this.tabUrl.match(this.getPatternRegExp(r.pattern)));
-    rules = rules.concat(exclusionRulesEditor.Editor.getRules());
-    Settings.set("exclusionRules", rules);
-    const el = document.querySelector("#save");
-    el.disabled = true;
-    el.textContent = "Saved";
-  },
-
-  getPatternRegExp(patternStr) {
-    return new RegExp("^" + patternStr.replace(/\*/g, ".*") + "$");
-  },
-
-  // Returns an exclusion pattern which matches the domain of the given URL.
-  // This is used as the default starter pattern when the "Add rule" button is clicked.
-  generateDefaultPattern(url) {
-    if (/^https?:\/\/./.test(url)) {
-      // The common use case is to disable Vimium at the domain level.
-      // Generate "https?://www.example.com/*" from "http://www.example.com/path/to/page.html".
-      // Note: IPV6 host addresses will contain "[" and "]" (which must be escaped).
-      const hostname = url.split("/", 3).slice(1).join("/").replace("[", "\\[").replace(
-        "]",
-        "\\]",
-      );
-      return "https?:/" + hostname + "/*";
-    } else if (/^[a-z]{3,}:\/\/./.test(url)) {
-      // Anything else which seems to be a URL.
-      return url.split("/", 3).join("/") + "/*";
-    } else {
-      return url + "*";
-    }
-  },
-};
-
-document.addEventListener("DOMContentLoaded", async () => {
+async function init() {
   await Settings.onLoaded();
-  ActionPage.init();
-});
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+
+  if (!tab?.url || !await isRunningInTab(tab.id)) {
+    showStatus("Not running on this page", "off");
+    $("#not-running").hidden = false;
+    return;
+  }
+
+  // Changes apply at once.
+  let passKeysTimer = null;
+  const save = async () => {
+    clearTimeout(passKeysTimer);
+    const rules = setWebsiteRule(Settings.get("exclusionRules"), tab.url, {
+      isEnabled: $("#enabled").checked,
+      passKeys: $("#pass-keys").value.trim(),
+    });
+    await Settings.set("exclusionRules", rules);
+    render(tab.url);
+  };
+  $("#enabled").addEventListener("change", save);
+  $("#pass-keys").addEventListener("change", save);
+  $("#pass-keys").addEventListener("input", () => {
+    // Save while the user types, because closing the popup doesn't end the editing of the field.
+    clearTimeout(passKeysTimer);
+    passKeysTimer = setTimeout(save, 200);
+  });
+
+  render(tab.url);
+  $("#website").hidden = false;
+}
+
+const testEnv = globalThis.window == null;
+if (!testEnv) {
+  document.addEventListener("DOMContentLoaded", init);
+}

@@ -1,13 +1,10 @@
 // The table-editor used for exclusion rules.
 const Editor = {
-  // When the Add rule button is clicked, use this as the pattern for the new rule. This is used by
-  // the action.html toolbar popup.
-  defaultPatternForNewRules: null,
-
   init() {
     document.querySelector("#exclusion-add-button").addEventListener("click", () => {
-      this.addRow(this.defaultPatternForNewRules);
+      this.addRow();
       this.dispatchEvent("input");
+      document.querySelector("#exclusion-rules tr:last-child [name=pattern]").focus();
     });
   },
 

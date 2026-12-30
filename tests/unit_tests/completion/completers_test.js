@@ -312,6 +312,42 @@ context("multi completer", () => {
   });
 });
 
+context("omni completer", () => {
+  const tabs = [
+    { url: "https://a.com/", title: "A", id: 1 },
+    { url: "https://b.com/", title: "B", id: 2 },
+  ];
+  const page = (url) => new completers.Suggestion({ url, relevancy: 1, html: url, queryTerms: [] });
+  let pages;
+  const filter = (query) => {
+    const omni = new completers.Omni({
+      history: { filter: ({ queryTerms }) => queryTerms.length == 0 ? pages : [] },
+      tabs: new completers.Tab(),
+      others: [],
+    });
+    const queryTerms = query.split(" ").filter((s) => s);
+    return omni.filter({ query, queryTerms, tabId: 1, tab: tabs[0] });
+  };
+
+  setup(() => {
+    pages = [];
+    stub(chrome.tabs, "query", () => tabs);
+  });
+
+  should("suggest the other tabs before the user types", async () => {
+    assert.equal(["https://b.com/"], (await filter("")).map((s) => s.url));
+  });
+
+  should("then suggest pages which aren't open, if they're remembered", async () => {
+    pages = [page("https://a.com/"), page("https://b.com/"), page("https://c.com/")];
+    assert.equal(["https://b.com/", "https://c.com/"], (await filter("")).map((s) => s.url));
+  });
+
+  should("suggest what matches once the user types", async () => {
+    assert.equal(["https://a.com/"], (await filter("a.com")).map((s) => s.url));
+  });
+});
+
 context("command completer", () => {
   const commandCompleter = new completers.Command();
   const multiCompleter = new completers.Multi([commandCompleter]);

@@ -8,9 +8,16 @@
 - Safari doesn't run extensions on its own pages, such as the Start Page.
 - If you're typing in a text field, press `Esc` first.
 
-## Finding the commands
+## Learning the keys
 
-Press `?` on any web page. You can change the keys in Vimpala's options.
+- Press `?` on any web page to see every key.
+- For an interactive tour, click the Vimpala icon in the toolbar and choose How to Use Vimpala.
+- To change the keys, click the icon and choose Settings. They're under General.
+
+## A website's own shortcuts don't work
+
+Click the Vimpala icon in the toolbar. You can turn Vimpala off for the website, or list only the keys which it should
+ignore there.
 
 ## Private windows
 

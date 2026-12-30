@@ -2,12 +2,14 @@
 <html>
   <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <title>Vimpala Search Completion</title>
     <!-- We re-use some styling from the options page, so that the look and feel here is similar -->
+    <link rel="stylesheet" type="text/css" href="../content_scripts/vimium.css" />
+    <link rel="stylesheet" type="text/css" href="glass.css">
     <link rel="stylesheet" type="text/css" href="options.css">
     <link rel="stylesheet" type="text/css" href="doc.css">
-    <link rel="stylesheet" type="text/css" href="../content_scripts/vimium.css" />
     <style>
       div.engine {
         margin-left: 20px;
@@ -16,7 +18,7 @@
     <script src="doc_search_completion.js" type="module"></script>
   </head>
 
-  <body class="vimium-body documentation">
+  <body class="documentation">
     <header>Vimpala Search Completion</header>
     <p>
       Search completion is available for custom search engines whose search URL matches one of
@@ -24,8 +26,8 @@
       expressions below. Search completion is not available for the default search engine.
     </p>
     <p>
-      Custom search engines can be configured on the <a href="options.html" target="_blank"
-      >options</a>
+      Custom search engines can be configured on the <a href="options.html#search" target="_blank"
+      >settings</a>
       page. <br>
       Further information is available on the <a
         href="https://github.com/philc/vimium/wiki/Search-Completion"

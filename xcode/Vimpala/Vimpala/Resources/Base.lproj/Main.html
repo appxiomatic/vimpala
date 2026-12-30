@@ -1,19 +1,62 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
 
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 
+    <title>Vimpala</title>
     <link rel="stylesheet" href="../Style.css">
     <script src="../Script.js" defer></script>
 </head>
 <body>
-    <img src="../Icon.png" width="128" height="128" alt="Vimpala Icon">
-    <p class="state-unknown">You can turn on Vimpala’s extension in Safari Extensions preferences.</p>
-    <p class="state-on">Vimpala’s extension is currently on. You can turn it off in Safari Extensions preferences.</p>
-    <p class="state-off">Vimpala’s extension is currently off. You can turn it on in Safari Extensions preferences.</p>
-    <button class="open-preferences">Quit and Open Safari Extensions Preferences…</button>
+    <header>
+        <img src="../Icon.png" width="96" height="96" alt="">
+        <h1>Vimpala</h1>
+        <p>Browse Safari from the keyboard. Scroll, open links, switch tabs and search, without reaching for the mouse.</p>
+        <p id="status" role="status"><span class="state-unknown">Checking Safari…</span><span class="state-off">Off in Safari</span><span class="state-on">On in Safari</span></p>
+        <button id="open-settings">Open Safari Settings…</button>
+    </header>
+
+    <main>
+
+    <section class="state-off state-unknown">
+        <h2>Set it up</h2>
+        <ol>
+            <li><span><b>Turn on Vimpala</b> in Safari’s settings, under Extensions.</span></li>
+            <li><span><b>Allow it on every website,</b> or only on those you choose.</span></li>
+            <li><span><b>Reload your open pages,</b> then press <kbd>?</kbd> on one to see every key.</span></li>
+        </ol>
+    </section>
+
+    <section class="state-on">
+        <h2>Try it on any website</h2>
+        <dl>
+            <div><dt><kbd>j</kbd> <kbd>k</kbd></dt><dd>Scroll down and up</dd></div>
+            <div><dt><kbd>f</kbd></dt><dd>Label every link, then type a label to open it</dd></div>
+            <div><dt><kbd>o</kbd></dt><dd>Go to an address, a search or an open tab</dd></div>
+            <div><dt><kbd>?</kbd></dt><dd>See every key</dd></div>
+        </dl>
+    </section>
+    <section>
+        <h2>Why does it need access to websites?</h2>
+        <ul>
+            <li>
+                <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6"/><ellipse cx="8" cy="8" rx="2.5" ry="5.6"/><path d="M2.4 8h11.2"/></svg>
+                <span><b>To be useful.</b> Vimpala handles your keys and finds the links on each page, so it only works where it’s allowed. We recommend every website, but you can limit it to some in Safari’s settings.</span>
+            </li>
+            <li>
+                <svg viewBox="0 0 16 16"><path d="M8 1.8l5 1.9v4c0 3-2 5.3-5 6.5-3-1.2-5-3.5-5-6.5v-4z"/><path d="M5.8 8l1.6 1.6 3-3.2"/></svg>
+                <span><b>Your information isn’t sent to us.</b> There’s no tracking, no account and no server. Your searches go only to the search engine you use.</span>
+            </li>
+            <li>
+                <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6"/><path d="M8 4.8V8l2.2 1.3"/></svg>
+                <span><b>Its history is separate, and up to you.</b> Safari doesn’t share its history with extensions. Vimpala can keep its own on this Mac, but only if you turn that on in its settings, where you can also clear it.</span>
+            </li>
+        </ul>
+    </section>
+    <p class="note state-on">No response? Allow Vimpala on every website, then reload the page. For a guided tour, click its icon in Safari’s toolbar and choose How to Use Vimpala.</p>
+    </main>
 </body>
 </html>

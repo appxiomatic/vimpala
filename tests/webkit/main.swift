@@ -37,7 +37,7 @@ struct Harness {
         let codes: [Character: UInt16] = [
             "a": 0, "s": 1, "d": 2, "f": 3, "h": 4, "g": 5, "z": 6, "x": 7, "c": 8, "v": 9, "b": 11, "q": 12, "w": 13,
             "e": 14, "r": 15, "y": 16, "t": 17, "o": 31, "u": 32, "i": 34, "p": 35, "l": 37, "j": 38, "k": 40,
-            "n": 45, "m": 46, "0": 29, "/": 44, "?": 44, " ": 49, "\r": 36, "\u{1b}": 53,
+            "n": 45, "m": 46, "0": 29, "/": 44, "?": 44, " ": 49, "\t": 48, "\r": 36, "\u{1b}": 53,
         ]
         for key in keys {
             let lower = Character(key.lowercased())
@@ -218,6 +218,61 @@ func allTests() -> [(String, (Harness) async throws -> Void)] {[
         try await h.waitUntil("a search starts") { tab.externalURL != nil }
         try h.expect(tab.externalURL!.absoluteString == "https://www.google.com/search?q=quick%20fox", "Got \(tab.externalURL!)")
     }),
+    ("suggests the other tabs before the user types", { h in
+        h.browser.open(h.page("page2.html"), activate: false)
+        try await h.waitUntil("page 2 loads") { h.browser.tabs[1].webView.title == "Page 2" }
+        try await h.press("o")
+        try await h.waitUntil("the Vomnibar is shown") { try await h.isShowing("vomnibar-frame") }
+        try await Task.sleep(for: .milliseconds(400))
+        try await h.press("\t\r")
+        try await h.waitUntil("page 2 is active") { h.browser.active === h.browser.tabs[1] }
+    }),
+    ("teaches the keys, which work in the tutorial too", { h in
+        h.browser.open(h.browser.context.baseURL.appending(path: "pages/how_to_use.html"))
+        try await h.waitUntilReady()
+        try await h.press("jkdulh")
+        try await h.waitUntil("two steps are done") {
+            try await h.js("document.querySelector('#count').textContent") as? String == "2 of 7"
+        }
+        try await h.press("G")
+        try await h.waitUntil("the page has scrolled to the end") {
+            try await h.js("scrollY > 1000 && scrollY + innerHeight > document.body.scrollHeight - 5") as? Bool == true
+        }
+        try await h.press("gg")
+        try await h.waitUntil("the page has scrolled to the start") { try await h.js("scrollY") as? Double == 0 }
+        try await h.js("document.querySelector('[data-step=link]').scrollIntoView({ block: 'center' })")
+        try await h.press("f")
+        try await h.waitUntil("the links have hints") {
+            (try await h.js("document.querySelectorAll('.vimiumHintMarker').length") as? Int ?? 0) >= 3
+        }
+        let hint = try await h.js("document.querySelector('.vimiumHintMarker').textContent") as! String
+        try await h.press(hint.lowercased())
+        try await h.waitUntil("the step about links is done") {
+            try await h.js("document.querySelector('[data-step=link]').classList.contains('done')") as? Bool == true
+        }
+    }),
+    ("remembers pages if that's turned on, and clears them", { h in
+        let page = h.browser.active!
+        let options = h.browser.open(h.browser.context.baseURL.appending(path: "pages/options.html"))
+        try await h.waitUntilReady()
+        try await h.js("window.confirm = () => true; document.querySelector('[name=rememberHistory]').click()", in: options)
+        try await h.waitUntil("the setting is saved") {
+            try await h.js("Settings.get('rememberHistory')", in: options) as? Bool == true
+        }
+        page.webView.load(URLRequest(url: h.page("page2.html")))
+        try await h.waitUntil("the page is counted") {
+            try await h.js("window.dispatchEvent(new Event('focus'))", in: options)
+            return try await h.js("document.querySelector('#page-history-count').textContent", in: options) as? String == "1 page"
+        }
+        try await h.js("document.querySelector('#clear-page-history').click()", in: options)
+        try await h.waitUntil("the list is empty") {
+            try await h.js("document.querySelector('#page-history-count').textContent", in: options) as? String == "None yet"
+        }
+        try await h.js("document.querySelector('[name=rememberHistory]').click()", in: options)
+        try await h.waitUntil("the setting is off again") {
+            try await h.js("Settings.get('rememberHistory')", in: options) as? Bool == false
+        }
+    }),
     ("switches to a tab from the Vomnibar", { h in
         h.browser.open(h.page("page2.html"), activate: false)
         try await h.waitUntil("page 2 loads") { h.browser.tabs[1].webView.title == "Page 2" }
@@ -267,6 +322,36 @@ func allTests() -> [(String, (Harness) async throws -> Void)] {[
         try await h.press("?")
         try await h.waitUntil("the help dialog is shown") { try await h.isShowing("vimium-help-dialog-frame") }
     }),
+    ("opens the commands and the settings from the help dialog", { h in
+        let page = h.browser.active!
+        for (selector, file) in [("#all-commands", "command_listing.html"), ("#options-page", "options.html")] {
+            try await h.press("?")
+            try await h.waitUntil("the help dialog is shown") { try await h.isShowing("vimium-help-dialog-frame") }
+            try await h.waitUntil("\(file) is open") {
+                for frame in page.extensionFrames where h.browser.active === page {
+                    _ = try? await page.webView.evaluateJavaScript(
+                        "document.querySelector('#dialog \(selector)')?.click()", in: frame, contentWorld: .page)
+                }
+                return h.browser.active.webView.url?.lastPathComponent == file
+            }
+            h.browser.close(h.browser.active)
+            h.browser.activate(page)
+            try await h.press("\u{1b}")
+            try await h.waitUntil("the help dialog is hidden") { !(try await h.isShowing("vimium-help-dialog-frame")) }
+        }
+    }),
+    ("scrolls the help dialog with j", { h in
+        try await h.press("?")
+        try await h.waitUntil("the help dialog is shown") { try await h.isShowing("vimium-help-dialog-frame") }
+        try await Task.sleep(for: .milliseconds(400))
+        let before = h.browser.captureWindow().representation(using: .png, properties: [:])
+        for _ in 0..<4 { try await h.press("j") }
+        try await h.waitUntil("the commands have scrolled") {
+            h.browser.captureWindow().representation(using: .png, properties: [:]) != before
+        }
+        try await h.press("\u{1b}")
+        try await h.waitUntil("the help dialog is hidden") { !(try await h.isShowing("vimium-help-dialog-frame")) }
+    }),
     ("covers the whole window with the help dialog when the page is zoomed", { h in
         // The help dialog dims the page. Check that by looking at the bottom right corner.
         func cornerBrightness() async throws -> CGFloat {
@@ -285,6 +370,52 @@ func allTests() -> [(String, (Harness) async throws -> Void)] {[
         try await h.press("t")
         try await h.waitUntil("the new tab page opens") { h.browser.active.webView.url?.lastPathComponent == "new_tab.html" }
         try await h.waitUntil("the Vomnibar is shown") { try await h.isShowing("vomnibar-frame") }
+    }),
+    ("applies a new theme to pages which are already open", { h in
+        let page = h.browser.active!
+        try await h.press("o")
+        try await h.waitUntil("the Vomnibar is shown") { try await h.isShowing("vomnibar-frame") }
+        try await Task.sleep(for: .milliseconds(200))
+        try await h.press("\u{1b}")
+        try await h.waitUntil("the Vomnibar is hidden") { !(try await h.isShowing("vomnibar-frame")) }
+
+        let options = h.browser.open(h.browser.context.baseURL.appending(path: "pages/options.html"))
+        try await h.waitUntilReady()
+        for name in ["sakura", "default"] {
+            let color = name == "sakura" ? "rgb(61, 17, 40)" : "rgb(255, 215, 94)"
+            h.browser.activate(options)
+            try await h.js("""
+                document.querySelector("[name=appearance][value=dark]").click();
+                document.querySelector("[name=theme][value=\(name)]").click();
+                """, in: options)
+            try await h.waitUntil("\(name) is saved") {
+                try await h.js("Settings.get('theme')", in: options) as? String == name
+            }
+            h.browser.activate(page)
+            try await Task.sleep(for: .milliseconds(300))
+            try await h.press("f")
+            try await h.waitUntil("the hints are in the colors of \(name)") {
+                try await h.js("getComputedStyle(document.querySelector('.vimiumHintMarker span')).color") as? String == color
+            }
+            try await h.press("\u{1b}")
+        }
+
+        _ = try await options.webView.callAsyncJavaScript(
+            "await Settings.set('userDefinedLinkHintCss', 'div > .vimiumHintMarker { background: rgb(1, 2, 3); }');",
+            contentWorld: .page)
+        try await Task.sleep(for: .milliseconds(300))
+        try await h.press("f")
+        try await h.waitUntil("the hints are in the user's own color") {
+            try await h.js("getComputedStyle(document.querySelector('.vimiumHintMarker')).backgroundColor") as? String == "rgb(1, 2, 3)"
+        }
+        try await h.press("\u{1b}")
+        _ = try await options.webView.callAsyncJavaScript(
+            "await Settings.set('userDefinedLinkHintCss', '');", contentWorld: .page)
+        h.browser.activate(options)
+        try await h.js("document.querySelector('[name=appearance][value=auto]').click()", in: options)
+        try await h.waitUntil("the appearance is reset") {
+            try await h.js("Settings.get('appearance')", in: options) as? String == "auto"
+        }
     }),
     ("obeys exclusion rules, also after history.pushState", { h in
         let options = h.browser.open(h.browser.context.baseURL.appending(path: "pages/options.html"))
@@ -326,8 +457,17 @@ func runTests() async -> Int32 {
         // The first test covers a page which was already open when the extension is turned on.
         browser.open(harness.page("index.html"))
         try await harness.waitUntil("the page loads") { browser.active.webView.title == "Index" }
+        let first = browser.active!
         try browser.loadExtension()
+        await run("shows how to use it after the first start") {
+            try await harness.waitUntil("the tutorial opens") {
+                browser.active.webView.url?.lastPathComponent == "how_to_use.html"
+            }
+        }
         try await Task.sleep(for: .seconds(1))
+        browser.tabs.filter { $0 !== first }.forEach(browser.close)
+        browser.activate(first)
+        try await Task.sleep(for: .milliseconds(200))
         await run("works in tabs which were already open") {
             try await harness.press("j")
             try await harness.waitUntil("the page scrolls") { (try await harness.js("scrollY") as? Double ?? 0) > 0 }

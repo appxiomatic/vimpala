@@ -43,6 +43,22 @@ context("command listing", () => {
     assert.equal(allCommands.list.length, rows.length);
   });
 
+  should("filter commands by their text and keys", async () => {
+    await commandListing.populatePage();
+    const getVisible = () =>
+      Array.from(document.querySelectorAll("section:not([hidden]) .command:not([hidden])"))
+        .map((el) => el.id);
+    commandListing.filterCommands("scroll TOP");
+    assert.equal(["scrollToTop"], getVisible());
+    commandListing.filterCommands("b");
+    assert.isTrue(getVisible().includes("reload"));
+    commandListing.filterCommands("nothing like this");
+    assert.equal([], getVisible());
+    assert.isFalse(document.querySelector("#no-results").hidden);
+    commandListing.filterCommands("");
+    assert.equal(allCommands.list.length, getVisible().length);
+  });
+
   should("show key mappings for mapped commands", async () => {
     const getKeys = (commandName) => {
       const el = globalThis.document.querySelector(`.command#${commandName}`);

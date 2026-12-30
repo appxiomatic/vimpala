@@ -8,6 +8,7 @@ import "../lib/types.js";
 import "../lib/utils.js";
 import "../lib/url_utils.js";
 import "../lib/settings.js";
+import "../lib/themes.js";
 import "../lib/keyboard_utils.js";
 import "../lib/dom_utils.js";
 import "../lib/handler_stack.js";
@@ -101,8 +102,8 @@ class VomnibarUI {
   // name: one of [omni, bookmarks, commands, tabs].
   setCompleterName(name) {
     this.completerName = name;
-    const capitalize = (s) => s[0].toUpperCase() + s.slice(1);
-    const placeholder = (name == "omni") ? "" : capitalize(name);
+    const placeholders = { omni: "Search or enter a URL", commands: "Run a command", tabs: "Search tabs" };
+    const placeholder = placeholders[name] ?? "";
     this.input.setAttribute("placeholder", placeholder);
     this.reset();
   }
@@ -145,6 +146,9 @@ class VomnibarUI {
     this.input.value = "";
     this.completions = [];
     this.renderCompletions(this.completions);
+    // This is shown again once we know whether there's anything to suggest.
+    this.box.querySelector("h2").hidden = true;
+    this.box.querySelector("#guide").replaceChildren();
     this.previousInputValue = null;
     this.activeUserSearchEngine = null;
     this.selection = this.initialSelectionValue;
@@ -174,6 +178,8 @@ class VomnibarUI {
     for (const [i, el] of Object.entries(this.completionList.children)) {
       el.className = i == this.selection ? "selected" : "";
     }
+    // The list scrolls if the window is too short for it.
+    this.completionList.children[this.selection]?.scrollIntoView?.({ block: "nearest" });
   }
 
   // Returns the user's action ("up", "down", "tab", etc, or null) based on their keypress. We
@@ -230,6 +236,7 @@ class VomnibarUI {
         (action === "tab") &&
         (this.completerName === "omni") &&
         !this.seenTabToOpenCompletionList &&
+        (this.completions.length === 0) &&
         (this.input.value.trim().length === 0)
       ) {
         this.seenTabToOpenCompletionList = true;
@@ -397,6 +404,7 @@ class VomnibarUI {
     this.completions = results;
     this.selection = this.completions[0]?.autoSelect ? 0 : this.initialSelectionValue;
     this.renderCompletions(this.completions);
+    this.renderGuide();
     this.selection = Math.min(
       this.completions.length - 1,
       Math.max(this.initialSelectionValue, this.selection),
@@ -405,8 +413,79 @@ class VomnibarUI {
   }
 
   renderCompletions(completions) {
-    this.completionList.innerHTML = completions.map((c) => `<li>${c.html}</li>`).join("\n");
+    this.completionList.innerHTML = completions.map((c) => {
+      // This determines the icon.
+      const kinds = ["tab", "history", "domain", "command"];
+      const kind = !c.isCustomSearch && kinds.includes(c.description) ? c.description : "search";
+      return `<li data-kind="${kind}">${c.html}</li>`;
+    }).join("\n");
     this.completionList.style.display = completions.length > 0 ? "block" : "";
+  }
+
+  // Explains what to type if there's nothing to choose from, and which keys work before the user types.
+  renderGuide() {
+    const isOmni = this.completerName == "omni";
+    const hasQuery = this.input.value.trim().length > 0;
+    const isEmpty = this.completions.length == 0;
+    const engine = this.activeUserSearchEngine;
+    const exampleEngine = Object.values(userSearchEngines.keywordToEngine)[0];
+    const name = (engine) => engine.description || engine.keyword;
+
+    this.box.querySelector("h2").hidden = !(isOmni && !hasQuery && !engine && !isEmpty);
+
+    // Each row is a list of texts, in which those in arrays are keys.
+    let rows = [];
+    let keys = [];
+    if (engine) {
+      rows = isEmpty ? [["search", "Type what to look for, then press ", ["return"], ` to search ${name(engine)}.`]] : [];
+    } else if (isOmni && !hasQuery) {
+      if (isEmpty) {
+        rows = [
+          ["domain", "Type an address, such as apple.com, to go to it."],
+          ["search", "Type anything else to search the web."],
+          ["tab", "Type part of an open tab's title to switch to it."],
+        ];
+      }
+      if (exampleEngine) {
+        keys.push([[exampleEngine.keyword], ["space"], ` search ${name(exampleEngine)}`]);
+      }
+      if (!isEmpty) {
+        keys.unshift([["\u2191"], ["\u2193"], " choose"], [["return"], " open"]);
+      }
+      keys.push([["esc"], " close"]);
+    } else if (isEmpty && hasQuery) {
+      rows = {
+        omni: [["search", "Press ", ["return"], " to search for this, or to open it if it's an address."]],
+        commands: [["command", "No commands match. Try fewer letters, or another word."]],
+        tabs: [["tab", "No open tabs match. Press ", ["esc"], ", then ", ["o"], " to search the web instead."]],
+      }[this.completerName] ?? [];
+    }
+
+    const addTexts = (el, texts) => {
+      for (const text of texts) {
+        if (Array.isArray(text)) {
+          const key = document.createElement("span");
+          key.className = "key";
+          key.textContent = text[0];
+          el.append(key);
+        } else {
+          el.append(text);
+        }
+      }
+      return el;
+    };
+    const guide = this.box.querySelector("#guide");
+    guide.replaceChildren(...rows.map(([kind, ...texts]) => {
+      const el = document.createElement("p");
+      el.dataset.kind = kind;
+      el.append(addTexts(document.createElement("span"), texts));
+      return el;
+    }));
+    if (keys.length > 0) {
+      const footer = document.createElement("footer");
+      footer.append(...keys.map((texts) => addTexts(document.createElement("span"), texts)));
+      guide.append(footer);
+    }
   }
 
   refreshCompletions() {
@@ -552,7 +631,7 @@ const testEnv = globalThis.window == null ||
 if (!testEnv) {
   document.addEventListener("DOMContentLoaded", async () => {
     await Settings.onLoaded();
-    DomUtils.injectUserCss(); // Manually inject custom user styles.
+    DomUtils.injectThemeCss(); // Manually inject custom user styles.
   });
   init();
 }

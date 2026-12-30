@@ -6,11 +6,12 @@
     <meta charset="UTF-8">
     <script type="module" src="vomnibar_page.js"></script>
     <link rel="stylesheet" type="text/css" href="../content_scripts/vimium.css" />
+    <link rel="stylesheet" type="text/css" href="glass.css">
     <link rel="stylesheet" type="text/css" href="vomnibar_page.css" />
     <link rel="stylesheet" type="text/css" href="./key_mappings.css" />
   </head>
   <body>
-    <div id="vomnibar">
+    <div id="vomnibar" class="glass">
       <div id="vomnibar-search-area">
         <div
           id="vomnibar-input"
@@ -21,7 +22,9 @@
           autocapitalize="off"
         ></div>
       </div>
+      <h2 hidden>Recent</h2>
       <ul></ul>
+      <div id="guide"></div>
     </div>
   </body>
 </html>

@@ -2,53 +2,98 @@
 <html>
   <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <title>Vimpala Commands</title>
     <link rel="stylesheet" type="text/css" href="../content_scripts/vimium.css" />
+    <link rel="stylesheet" type="text/css" href="glass.css" />
+    <link rel="stylesheet" type="text/css" href="options.css" />
     <link rel="stylesheet" type="text/css" href="key_mappings.css" />
     <link rel="stylesheet" type="text/css" href="command_listing.css" />
 
     <script src="command_listing.js" type="module"></script>
   </head>
 
-  <body class="vimium-body">
-    <header>
-      Vimpala Commands
-      <a id="github-link" href="https://www.github.com/philc/vimium">
-        <img id="github" src="../github.svg">
+  <body class="with-sidebar">
+    <nav id="sidebar" class="glass" aria-label="Commands">
+      <div id="app-name"><img src="../icons/icon128.png" alt="">Vimpala</div>
+      <a href="#navigation" style="--tile: #007aff">
+        <svg viewBox="0 0 16 16"><path d="M8 2.5v11M4.5 6L8 2.5 11.5 6M4.5 10L8 13.5l3.5-3.5" /></svg>
+        Navigating the page
       </a>
-    </header>
-    <nav>
-      <ul>
-        <li><a href="#navigation">Navigating the page</a></li>
-        <li><a href="#history">Navigating history</a></li>
-        <li><a href="#find">Using find</a></li>
-        <li><a href="#tabs">Manipulating tabs</a></li>
-        <li><a href="#misc">Miscellaneous</a></li>
-      </ul>
+      <a href="#vomnibar" style="--tile: #5e5ce6">
+        <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2" /><path d="M10.2 10.2l3.3 3.3" /></svg>
+        Using the Vomnibar
+      </a>
+      <a href="#find" style="--tile: #ff9500">
+        <svg viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h5M2.5 12h4" /><circle cx="10.5" cy="10" r="2.2" /><path d="M12.2 11.7l1.5 1.5" /></svg>
+        Using find
+      </a>
+      <a href="#history" style="--tile: #34a853">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" /><path d="M8 4.8V8l2.2 1.3" /></svg>
+        Navigating history
+      </a>
+      <a href="#tabs" style="--tile: #ff3b30">
+        <svg viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5" rx="1.8" /><path d="M11 5V4.3a1.8 1.8 0 0 0-1.8-1.8H4.3a1.8 1.8 0 0 0-1.8 1.8v4.9A1.8 1.8 0 0 0 4.3 11H5" /></svg>
+        Manipulating tabs
+      </a>
+      <a href="#misc" style="--tile: #8e8e93">
+        <svg viewBox="0 0 16 16"><path d="M4 8h.01M8 8h.01M12 8h.01" stroke-width="2.2" /></svg>
+        Miscellaneous
+      </a>
+      <a id="commands-link" href="options.html" target="_blank" style="--tile: #636366">
+        <svg viewBox="0 0 16 16"><path d="M2.5 5h5M11.5 5h2M2.5 11h2M8.5 11h5" /><circle cx="9.5" cy="5" r="1.8" /><circle cx="6.5" cy="11" r="1.8" /></svg>
+        Settings
+      </a>
     </nav>
 
     <main>
-      <h2 id="navigation" data-group="navigation">Navigating the page</h2>
-      <h2 id="vomnibar" data-group="vomnibar">Using the vomnibar</h2>
-      <h2 id="find" data-group="find">Using find</h2>
-      <h2 id="history" data-group="history">Navigating history</h2>
-      <h2 id="tabs" data-group="tabs">Manipulating tabs</h2>
-      <h2 id="misc" data-group="misc">Miscellaneous</h2>
+      <h1>Commands</h1>
+      <p class="intro">
+        Every command, with the keys which run it. Change the keys in
+        <a href="options.html#general/keyboard" target="_blank">Settings</a>, with the names below.
+      </p>
+      <input id="filter" type="search" placeholder="Filter commands" aria-label="Filter commands" spellcheck="false" autocapitalize="off" autocorrect="off" />
+      <p id="no-results" class="note" hidden>No commands match.</p>
+
+      <section>
+        <h2 id="navigation" data-group="navigation">Navigating the page</h2>
+        <div class="group"></div>
+      </section>
+      <section>
+        <h2 id="vomnibar" data-group="vomnibar">Using the Vomnibar</h2>
+        <div class="group"></div>
+      </section>
+      <section>
+        <h2 id="find" data-group="find">Using find</h2>
+        <div class="group"></div>
+      </section>
+      <section>
+        <h2 id="history" data-group="history">Navigating history</h2>
+        <div class="group"></div>
+      </section>
+      <section>
+        <h2 id="tabs" data-group="tabs">Manipulating tabs</h2>
+        <div class="group"></div>
+      </section>
+      <section>
+        <h2 id="misc" data-group="misc">Miscellaneous</h2>
+        <div class="group"></div>
+      </section>
     </main>
 
     <template id="command">
-      <div class="command" id="example-command-name">
-        <h3>
-          <code>an-example-command</code>
-          <span class="key-bindings"></span>
-        </h3>
-        <p class="desc">Example description.</p>
-        <p class="details"></p>
-        <div class="options">
-          <p><strong>Options</strong></p>
-          <ul></ul>
+      <div class="command row" id="example-command-name">
+        <div class="about">
+          <h3 class="desc">Example description.</h3>
+          <code class="name">an-example-command</code>
+          <p class="details"></p>
+          <details class="options">
+            <summary>Options</summary>
+            <ul></ul>
+          </details>
         </div>
+        <div class="key-bindings"></div>
       </div>
     </template>
 

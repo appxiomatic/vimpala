@@ -1,169 +1,206 @@
 body {
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  margin: 0;
+  font: 13px/1.4 system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 #container {
-  background-color: white;
-  border: 2px solid #b3b3b3;
-  border-radius: 6px;
-  width: 840px;
-  max-width: calc(100% - 100px);
-  max-height: calc(100% - 100px);
-  margin: 50px auto;
-  overflow-y: auto;
-  overflow-x: auto;
+  position: fixed;
+  inset: 0;
+  width: min(940px, 100% - 48px);
+  height: fit-content;
+  margin: auto;
+  border-radius: 26px;
+  color: var(--theme-fg);
+  /* There's a lot of text in here, so this is thicker than other glass. */
+  --glass-fill: var(--glass-thick-fill);
+  --line: color-mix(in srgb, var(--theme-fg) 10%, transparent);
 }
 
+/* The header and the footer stay, and the commands scroll between them. */
 #dialog {
-  min-width: 600px;
-  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 64px);
 }
 
 a {
-  text-decoration: underline;
-  color: #2f508e;
-  cursor: pointer;
+  color: var(--theme-link);
+  text-decoration: none;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--theme-link) 55%, transparent);
+  outline-offset: 1px;
 }
 
 header {
   display: flex;
-  flex-direction: row;
   align-items: center;
+  gap: 8px;
+  padding: 18px 20px 14px 24px;
 }
 
-a#close {
-  font-family: "courier new", monospace;
-  font-weight: bold;
-  color: #555;
-  text-decoration: none;
-  font-size: 24px;
-  position: relative;
-  top: 3px;
-  padding-left: 5px;
-  cursor: pointer;
-}
-
-a#close:hover {
-  color: black;
-  -webkit-user-select: none;
+header img {
+  width: 32px;
+  height: 32px;
 }
 
 h1 {
-  font-size: 20px;
-  white-space: nowrap;
   flex-grow: 1;
-  font-weight: normal;
-  margin: 4px 0;
+  margin: 0 0 0 4px;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
 }
 
-h1 .vim {
-  color: #2f508e;
+.button {
+  padding: 5px 13px;
+  border-radius: 100px;
+  background: color-mix(in srgb, var(--theme-fg) 9%, transparent);
+  color: var(--theme-fg);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-header a {
-  font-size: 14px;
-  padding-left: 5px;
-  padding-right: 5px;
+.button:active {
+  transform: scale(0.97);
 }
 
-header a.close {
-  padding-right: 0;
+#close {
+  width: 16px;
+  height: 16px;
+  padding: 6px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: color-mix(in srgb, var(--theme-fg) 15%, transparent);
+  }
 }
 
 #commands-section {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  overflow-y: auto;
+  padding: 6px 24px 8px;
+  columns: 2 340px;
+  column-gap: 20px;
+  /* What scrolls fades out at the edges, rather than being cut off by a line. */
+  mask: linear-gradient(transparent, black 10px calc(100% - 14px), transparent);
 }
 
-.column {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  row-gap: 3px;
+section {
+  padding-bottom: 18px;
+  break-inside: avoid;
 }
 
 h2 {
-  margin-top: 3px;
-  margin-bottom: 4px;
-  font-size: 16px;
-  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px 2px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-div[data-group] {
-  display: contents;
+.tile {
+  width: 20px;
+  height: 20px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  background: linear-gradient(color-mix(in srgb, var(--tile) 82%, white), var(--tile));
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.4);
+  color: white;
+}
+
+.card {
+  overflow: hidden;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--theme-fg) 5%, transparent);
 }
 
 .row {
-  display: contents;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  box-sizing: border-box;
+  margin: -1px 12px 1px;
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
 }
 
-.help-description {
-  font-size: 14px;
+.key-bindings {
+  flex: none;
+  max-width: 50%;
 }
 
-div.divider {
-  height: 1px;
-  width: 100%;
-  margin: 10px auto;
-  background-color: #9a9a9a;
-}
-
-/* Advanced commands are hidden by default until "show advanced" is clicked. */
-.row.advanced {
+/* Advanced commands are hidden until they're turned on, and so are groups which have no others. */
+#dialog:not(.show-advanced) :is(.row.advanced, section:not(:has(.row:not(.advanced)))) {
   display: none;
 }
 
-#dialog.show-advanced .row.advanced {
-  display: contents;
-}
-
 footer {
-  font-size: 10px;
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 24px;
+  padding: 12px 24px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--theme-muted);
+  font-size: 12px;
 }
 
-.version-info {
-  text-align: right;
+footer label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--theme-fg);
+  font-size: 13px;
+  white-space: nowrap;
 }
 
-#toggle-advanced {
-  text-align: right;
-  font-size: 10px;
+footer input {
+  margin: 0;
+  border-radius: 100px;
 }
 
-/* Dark Mode CSS for Help Dialog */
-@media (prefers-color-scheme: dark) {
-  #container {
-    border-color: rgba(255, 255, 255, 0.1);
-    background-color: #202124;
+@media (max-width: 620px) {
+  #all-commands {
+    display: none;
   }
 
-  #dialog {
-    background-color: var(--vimium-background-color);
-    color: var(--vimium-background-text-color);
+  footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
   }
 
-  a {
-    color: var(--vimium-link-color);
-  }
-
-  h1,
-  h2 {
-    color: white;
-  }
-
-  h1 .vim {
-    color: var(--vimium-link-color);
-  }
-
-  div.divider {
-    background-color: rgba(255, 255, 255, 0.1);
-  }
-
-  .help-description {
-    /* Use a fainter color than --vimium-background-text-color, so the dialog text doesn't get
-       overwhelming. */
-    color: #c9cccf;
+  .button:active {
+    transform: none;
+    opacity: 0.8;
   }
 }

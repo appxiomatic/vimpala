@@ -76,7 +76,7 @@ export class GoogleMaps extends BaseEngine {
         searchUrl: "https://www.google.com/maps?q=%s",
         keyword: "m",
         explanation: `\
-This uses regular Google completion, but prepends the text "<tt>map of </tt>" to the query.  It works
+This uses regular Google completion, but prepends the text "map of " to the query.  It works
 well for places, countries, states, geographical regions and the like, but will not perform address
 search.\
 `,

@@ -1,441 +1,969 @@
-/* This stylesheet is included in both options.html and action.html, so changes affect both. */
+/*
+ * The settings page, which follows the look of System Settings on macOS, and of Settings on iPadOS.
+ * The toolbar's popup and the pages of documentation share its colors, controls and layout.
+ *
+ * As in Apple's design, only what floats is made of glass: the sidebar. What it floats over is tinted with the
+ * colors of the theme. See also glass.css.
+ *
+ * Sizes are in rem, because the size of -apple-system-body is 13px on macOS, and on iPadOS is 17px or
+ * what the user has chosen.
+ */
+
 :root {
-  --closeButtonWidth: 25px;
-  --validationErrorColor: #ff5300;
+  color-scheme: light dark;
+  --background: #f2f2f6;
+  --group: rgba(255, 255, 255, 0.72);
+  --field: rgba(255, 255, 255, 0.8);
+  --tint: 22%;
+  --control: #ffffff;
+  --track: rgba(120, 120, 128, 0.14);
+  --text: rgba(0, 0, 0, 0.88);
+  --secondary-text: rgba(0, 0, 0, 0.56);
+  --separator: rgba(0, 0, 0, 0.1);
+  --field-border: rgba(0, 0, 0, 0.18);
+  --accent: #007aff;
+  --link: #0066cc;
+  --error: #c9252d;
+  --code-font: ui-monospace, Menlo, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  accent-color: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #161618;
+    --group: rgba(255, 255, 255, 0.065);
+    --field: rgba(0, 0, 0, 0.22);
+    --tint: 20%;
+    --control: #636366;
+    --track: rgba(120, 120, 128, 0.28);
+    --text: rgba(255, 255, 255, 0.88);
+    --secondary-text: rgba(255, 255, 255, 0.58);
+    --separator: rgba(255, 255, 255, 0.1);
+    --field-border: rgba(255, 255, 255, 0.18);
+    --accent: #0a84ff;
+    --link: #4ba0ff;
+    --error: #ff6961;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --text: CanvasText;
+    --secondary-text: CanvasText;
+    --separator: color-mix(in srgb, CanvasText 50%, transparent);
+    --field-border: CanvasText;
+  }
+}
+
+html {
+  font: -apple-system-body;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  font: 14px "DejaVu Sans", "Arial", sans-serif;
-  color: #303942;
   margin: 0;
+  background: var(--background);
+  color: var(--text);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
 }
 
-a,
-a:visited {
-  color: #15c;
+/* Light in the colors of the theme, for the glass to pick up. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      60rem 40rem at 0% 0%,
+      color-mix(in srgb, var(--theme-hint) var(--tint), transparent),
+      transparent
+    ),
+    radial-gradient(
+      50rem 45rem at 5% 100%,
+      color-mix(in srgb, var(--theme-link) var(--tint), transparent),
+      transparent
+    ),
+    radial-gradient(
+      50rem 40rem at 100% 10%,
+      color-mix(in srgb, var(--theme-link) calc(var(--tint) / 2), transparent),
+      transparent
+    );
 }
 
-a:active {
-  color: #052577;
+* {
+  box-sizing: border-box;
 }
 
-div#wrapper,
-#footer-content {
-  max-width: 1050px;
-  margin: 0 25px;
+[hidden] {
+  display: none !important;
 }
 
-header {
-  font-size: 18px;
-  font-weight: normal;
-  border-bottom: 1px solid #ccc;
-  padding: 20px 0 15px 0;
-  width: 100%;
-}
-
-button {
-  -webkit-user-select: none;
-  -webkit-appearance: none;
-  font: inherit;
-  border-width: 1px;
-  border-radius: 3px;
-  padding: 2px 10px;
-}
-
-input[type="checkbox"] {
-  -webkit-user-select: none;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   margin: 0;
-  margin-right: 8px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-input[type="radio"] {
-  margin: 0;
-  margin-left: 0;
-  margin-right: 8px;
+a {
+  color: var(--link);
+  text-decoration: none;
 }
 
-.boolean-label {
-  display: flex;
-  align-items: center;
-  gap: 0;
+@media (hover: hover) and (pointer: fine) {
+  a:not(.button):hover {
+    text-decoration: underline;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 1px;
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  margin: 2rem 0 0.6rem 1.1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
 }
 
 pre,
 code,
 .code {
-  font-family: Consolas, "Liberation Mono", Courier, monospace;
+  font-family: var(--code-font);
+  font-size: 0.92em;
 }
 
-pre {
-  margin: 5px;
-  border-left: 1px solid #eee;
-  padding-left: 5px;
-}
-
-input,
-textarea {
-  box-sizing: border-box;
-}
-
-textarea {
-  /* Horizontal resizing breaks the page's layout, so we just allow vertical. */
-  resize: vertical;
-}
-
-h2 {
-  margin: 12px 0;
-  font-size: 16px;
-  font-weight: normal;
-}
-
-#settings-grid-container {
-  display: grid;
-  font-size: 14px;
-  grid-template-columns: auto 320px;
-  /* This is required so the "save changes" panel at the bottom of the options page doesn't cover
-   * any settings content. */
-  margin-bottom: 100px;
-}
-
-/* Adds a blank line in the grid. */
-#settings-grid-container .spacer {
-  grid-column-start: 1;
-  grid-column-end: 3;
-  height: 10px;
-}
-
-/* These should span the full width of the grid. */
-#settings-grid-container h2,
-#settings-grid-container header {
-  grid-column-start: 1;
-  grid-column-end: 3;
-}
-
-.example {
-  font-size: 12px;
-  line-height: 16px;
-  color: #979ca0;
-  margin-left: 20px;
-}
-
-.reset-link {
-  margin-left: 0px;
-  text-align: right;
-}
-
-.reset-link a {
-  text-decoration: none;
-}
-
-.validation-message {
-  color: var(--validationErrorColor);
-  /* Render newlines in validation messages. When there are multiple errors, they are separated by a
-     newline. */
-  white-space: pre-line;
-}
-
-/* This longer selector is required to take precedence over our dark scheme textarea colors which
- * are defined in vimium.css. */
-body.vimium-body textarea.validation-error,
-body.vimium-body input.validation-error {
-  border: 2px solid var(--validationErrorColor);
-}
-
-div#exampleKeyMapping {
-  margin-left: 10px;
-  margin-top: 5px;
-}
-
-#new-tab-url-container {
-  display: grid;
-  grid-template-columns: auto 100%;
-  grid-auto-rows: 1.5em;
-  row-gap: 10px;
-  align-items: center;
-}
-
-input[name="newTabCustomUrl"] {
-  grid-column-start: 2;
-}
-
-#openVomnibarContainer {
-  display: flex;
-  align-items: center;
-  grid-column-start: 2;
-}
-
-input[name="newTabCustomUrl"] {
-  width: 400px;
-}
-
-#link-hint-characters-container,
-#link-hint-numbers-container,
-#wait-for-enter {
-  display: contents;
-}
-
-.link-hint-characters-field {
-  width: 100%;
-  /* These text fields look strange when they're excessively long. */
-  max-width: 400px;
-}
-
-.link-hint-characters-field input {
-  width: 100%;
-}
-
-input[name="scrollStepSize"] {
-  width: 80px;
-  margin-right: 3px;
-  padding-left: 3px;
-}
-
-textarea[name="userDefinedLinkHintCss"],
-textarea[name="keyMappings"],
-textarea[name="searchEngines"] {
-  width: 100%;
-  min-height: 140px;
-  white-space: pre;
-}
-
-input[name="previousPatterns"],
-input[name="nextPatterns"] {
-  width: 100%;
-}
-
-input#searchUrl {
-  width: 100%;
-}
-
-#status {
-  margin-left: 10px;
-  font-size: 80%;
-}
-
-input[type="text"]:read-only,
-input[type="number"]:read-only,
-textarea:read-only {
-  background-color: #eee;
-  color: #666;
-  pointer-events: none;
-  -webkit-user-select: none;
-}
-
-input[type="text"],
-textarea {
-  border: 1px solid #bfbfbf;
-  border-radius: 2px;
-  color: #444;
-  background-color: white;
-  font: inherit;
-  padding: 3px;
-}
-
-button:focus,
-input[type="text"]:focus,
-textarea:focus {
-  -webkit-transition: border-color 200ms;
-  border-color: #4d90fe;
-  outline: none;
+kbd {
+  padding: 0.05em 0.4em;
+  border-radius: 0.3em;
+  background: var(--track);
+  font-family: var(--code-font);
+  font-size: 0.9em;
 }
 
 /*
- * CSS for exclusion rules.
+ * Controls.
  */
 
-#exclusion-scroll-box {
-  overflow: scroll;
-  overflow-x: hidden;
-  overflow-y: auto;
-  /* Each exclusion rule is about 30px tall, so this allows 7 rules before scrolling. */
-  max-height: 215px;
-  border-radius: 2px;
-  color: #444;
-  width: 100%;
+button,
+.button {
+  flex: none;
+  display: inline-block;
+  position: relative;
+  padding: 0.3rem 1rem;
+  border: none;
+  border-radius: 10rem;
+  background: var(--track);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform 160ms var(--ease-out);
 }
+
+button:active,
+.button:active {
+  background: color-mix(in srgb, var(--text) 22%, transparent);
+  transform: scale(0.97);
+}
+
+button:disabled {
+  opacity: 0.45;
+}
+
+.button:focus-within {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+input[type="text"],
+input[type="number"],
+textarea {
+  margin: 0;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--field-border);
+  border-radius: 0.6rem;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+}
+
+input.code,
+textarea.code {
+  font-family: var(--code-font);
+}
+
+::placeholder {
+  color: var(--secondary-text);
+  opacity: 0.75;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+textarea:focus {
+  border-color: var(--accent);
+  outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  outline-offset: 0;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 12rem;
+  resize: vertical;
+  white-space: pre;
+  line-height: 1.5;
+}
+
+select {
+  appearance: none;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.3rem 2rem 0.3rem 1rem;
+  border: none;
+  border-radius: 10rem;
+  background: var(--track)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16' fill='none' stroke='%238a8a8e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6l3-3 3 3M2 10l3 3 3-3'/%3E%3C/svg%3E")
+    right 0.8rem center / 0.65rem no-repeat;
+  color: var(--text);
+  font: inherit;
+}
+
+input[type="color"] {
+  flex: none;
+}
+
+input[switch] {
+  flex: none;
+  margin: 0;
+  border-radius: 10rem; /* For the focus ring. */
+}
+
+.validation-error {
+  border-color: var(--error) !important;
+}
+
+.validation-message {
+  flex-basis: 100%;
+  color: var(--error);
+  font-size: 0.92rem;
+  /* Errors are separated by newlines. */
+  white-space: pre-line;
+}
+
+.segmented {
+  position: relative;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 2px;
+  border-radius: 10rem;
+  background: var(--track);
+}
+
+.segmented label {
+  position: relative;
+  padding: 0.25rem 1rem;
+  border-radius: 10rem;
+  text-align: center;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.segmented label:active {
+  opacity: 0.6;
+}
+
+/* The highlight, which slides to the chosen one of the three segments. */
+.segmented::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / 3);
+  border-radius: 10rem;
+  background: var(--control);
+  box-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.16),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 200ms var(--ease-in-out);
+}
+
+.segmented:has(label:nth-child(2) :checked)::before {
+  transform: translateX(100%);
+}
+
+.segmented:has(label:nth-child(3) :checked)::before {
+  transform: translateX(200%);
+}
+
+.segmented label:has(:focus-visible) {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* The whole label is the radio button, for the sake of VoiceOver and of link hints. */
+.segmented input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+}
+
+/*
+ * Groups of rows.
+ */
+
+.group {
+  border-radius: 1.2rem;
+  background: var(--group);
+  box-shadow: 0 0 0 0.5px var(--separator);
+}
+
+.group + .group,
+.note + .group {
+  margin-top: 1.25rem;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  min-height: 3.2rem;
+  padding: 0.65rem 1.1rem;
+}
+
+.row + .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 1.1rem;
+  right: 1.1rem;
+  border-top: 1px solid var(--separator);
+}
+
+a.row {
+  color: var(--text);
+  text-decoration: none !important;
+  cursor: default;
+}
+
+a.row:active {
+  background: var(--track);
+}
+
+a.row:first-child {
+  border-top-left-radius: 1.2rem;
+  border-top-right-radius: 1.2rem;
+}
+
+a.row:last-child {
+  border-bottom-left-radius: 1.2rem;
+  border-bottom-right-radius: 1.2rem;
+}
+
+.chevron {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--secondary-text);
+}
+
+/* The row's label takes up the space which its control doesn't need. */
+.row > :first-child:not(textarea) {
+  flex: 1 1 10rem;
+}
+
+.row > input[type="text"] {
+  flex: 0 1 20rem;
+  min-width: 0;
+}
+
+.row.stacked > input[type="text"] {
+  flex: 1 0 100%;
+}
+
+.row small {
+  display: block;
+  color: var(--secondary-text);
+  font-size: 0.88rem;
+}
+
+.with-unit {
+  color: var(--secondary-text);
+}
+
+.with-unit input {
+  width: 5rem;
+  text-align: right;
+}
+
+button.reset {
+  padding: 0.25rem 0;
+  background: none;
+  color: var(--link);
+}
+
+button.reset:active {
+  opacity: 0.5;
+}
+
+.note,
+.intro {
+  margin: 0.6rem 1.1rem 0;
+  color: var(--secondary-text);
+  font-size: 0.92rem;
+}
+
+.intro {
+  margin: -0.8rem 0 1.25rem;
+  font-size: 1rem;
+}
+
+/* Between a heading and its group. */
+.note.above {
+  margin: -0.2rem 1.1rem 0.7rem;
+}
+
+.note p {
+  margin: 0 0 0.6rem;
+}
+
+.note dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+}
+
+.note dt {
+  font-family: var(--code-font);
+  color: var(--text);
+}
+
+.note dd {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.8rem;
+}
+
+/*
+ * The layout.
+ */
+
+body.with-sidebar {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+#sidebar {
+  position: sticky;
+  top: 0.75rem;
+  height: calc(100vh - 1.5rem);
+  margin: 0.75rem 0 0.75rem 0.75rem;
+  padding: 1rem 0.7rem;
+  overflow-y: auto;
+  border-radius: 1.6rem;
+  -webkit-user-select: none;
+  user-select: none;
+  /* This is of the page's own color rather than the theme's. */
+  --glass-fill: rgba(255, 255, 255, 0.5);
+  --glass-filter: blur(30px) saturate(180%);
+  --glass-rim: rgba(255, 255, 255, 0.95);
+}
+
+@media (prefers-color-scheme: dark) {
+  #sidebar {
+    --glass-fill: rgba(255, 255, 255, 0.07);
+    --glass-rim: rgba(255, 255, 255, 0.3);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  #sidebar {
+    background: var(--background);
+  }
+
+  body::before {
+    display: none;
+  }
+}
+
+#app-name {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem 0.5rem 1rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+#app-name img {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+#sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.9rem;
+  color: var(--text);
+  white-space: nowrap;
+  cursor: default;
+}
+
+#sidebar a:hover {
+  text-decoration: none !important;
+}
+
+#sidebar a:active {
+  background: var(--track);
+}
+
+#sidebar a[aria-current] {
+  background: var(--accent);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.4);
+  color: white;
+}
+
+/* This opens another page, so it's apart from the others. */
+#sidebar #commands-link {
+  margin-top: 0.7rem;
+}
+
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#sidebar svg {
+  flex: none;
+  width: 1.55rem;
+  height: 1.55rem;
+  padding: 0.2rem;
+  border-radius: 0.45rem;
+  background: linear-gradient(color-mix(in srgb, var(--tile) 82%, white), var(--tile));
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.4);
+  color: white;
+}
+
+main h2[id] {
+  scroll-margin-top: 5rem;
+}
+
+main {
+  width: 100%;
+  max-width: 50rem;
+  margin: 0 auto;
+  padding: 2rem 2rem 4rem;
+}
+
+/*
+ * Appearance.
+ */
+
+/* The page is a photo, for the glass to have something behind it. */
+#preview {
+  position: relative;
+  height: 18rem;
+  overflow: hidden;
+  border-radius: 1.2rem;
+  background:
+    linear-gradient(rgba(20, 24, 12, 0.72), transparent 32%),
+    url("images/impala-herd.jpg") 50% 4% / cover;
+  box-shadow: 0 0 0 0.5px var(--separator);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  #preview {
+    background:
+      linear-gradient(rgba(10, 12, 24, 0.75), rgba(10, 12, 24, 0.35) 40%),
+      url("images/impala-herd.jpg") 50% 4% / cover;
+  }
+}
+
+#preview-credit {
+  margin: 0.4rem 1.1rem 1rem;
+  color: var(--secondary-text);
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+#preview-credit a {
+  color: inherit;
+}
+
+#preview p {
+  display: flex;
+  align-items: baseline;
+  gap: 2.4rem;
+  margin: 0;
+  padding: 1.1rem 1.5rem;
+  color: white;
+}
+
+#preview strong {
+  font-size: 1.1rem;
+}
+
+.preview-link {
+  position: relative;
+}
+
+/* The hints themselves are positioned absolutely, by vimium.css. */
+.preview-hint-container {
+  position: absolute;
+  top: -0.45rem;
+  left: -1rem;
+}
+
+#preview-vomnibar {
+  position: absolute;
+  top: 6.6rem;
+  left: 1.4rem;
+  width: min(60%, 26rem);
+  border-radius: 1.6rem;
+  color: var(--theme-fg);
+}
+
+#preview-vomnibar :is(.input, .results > div) {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  white-space: nowrap;
+}
+
+#preview-vomnibar .input {
+  height: 3.2rem;
+  padding: 0 1.2rem;
+  font-size: 1.4rem;
+}
+
+#preview-vomnibar .results {
+  padding: 0.5rem;
+  border-top: 1px solid color-mix(in srgb, var(--theme-fg) 12%, transparent);
+}
+
+#preview-vomnibar .results > div {
+  height: 2.7rem;
+  padding: 0 0.8rem;
+  border-radius: 1.1rem;
+}
+
+#preview-vomnibar .selected {
+  background: var(--theme-selection);
+}
+
+#preview-vomnibar svg {
+  flex: none;
+  width: 1.3rem;
+  height: 1.3rem;
+  color: var(--theme-muted);
+}
+
+#preview-vomnibar .results svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+#preview-vomnibar .selected svg,
+#preview-vomnibar b {
+  color: var(--theme-link);
+}
+
+#preview-vomnibar small {
+  margin-left: 0.4rem;
+  color: var(--theme-muted);
+}
+
+#themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 1rem;
+}
+
+.theme {
+  position: relative;
+  text-align: center;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.swatch {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 0.4rem;
+  padding: 9%;
+  border-radius: 1rem;
+  background: var(--theme-bg);
+  box-shadow: 0 0 0 1px var(--separator);
+  transition: transform 160ms var(--ease-out);
+}
+
+.theme:active .swatch {
+  transform: scale(0.97);
+}
+
+.theme :checked + .swatch {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.theme :focus-visible + .swatch {
+  outline: 5px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.theme :checked ~ .name {
+  font-weight: 600;
+}
+
+.swatch .field {
+  height: 22%;
+  border: 1px solid var(--theme-border);
+  border-radius: 1rem;
+  background: var(--theme-surface);
+}
+
+.swatch .line {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* A hint. */
+.swatch b {
+  padding: 0.1rem 0.35rem;
+  border-radius: 1rem;
+  background: var(--theme-hint-fill);
+  color: var(--theme-hint-text);
+  font-size: 0.7rem;
+  line-height: 1.1;
+}
+
+/* A link. */
+.swatch i {
+  width: 55%;
+  height: 0.35rem;
+  border-radius: 1rem;
+  background: var(--theme-link);
+}
+
+.swatch .line:last-child i {
+  width: 38%;
+  background: var(--theme-fg);
+}
+
+/*
+ * The table of excluded websites.
+ */
 
 #exclusion-rules {
   width: 100%;
   border-collapse: collapse;
 }
 
+#exclusion-rules th {
+  padding: 0.8rem 0.4rem 0.2rem;
+  color: var(--secondary-text);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-align: left;
+}
+
 #exclusion-rules td {
+  padding: 0.3rem 0.25rem;
   vertical-align: top;
-  border: 2px solid transparent;
-  padding: 0px;
 }
 
-#exclusion-rules td:nth-of-type(2) {
-  width: 33%;
+#exclusion-rules :is(td, th):first-child {
+  padding-left: 1.1rem;
 }
 
-#exclusion-rules td:nth-of-type(3) {
-  /* Make the close button td use only the minimum width needed. */
-  width: var(--closeButtonWidth);
-  padding-top: 3px;
+#exclusion-rules :is(td, th):nth-child(2) {
+  width: 30%;
 }
 
-#exclusion-rules tr.validationError .validationMessage {
-  display: block;
+#exclusion-rules :is(td, th):nth-child(3) {
+  width: 2.6rem;
+  padding-right: 0.6rem;
 }
 
-#exclusion-rules tr.validationError td:nth-of-type(1) input {
-  border-color: orange;
+#exclusion-rules tr:last-child td {
+  padding-bottom: 0.8rem;
 }
 
-#exclusion-rules .validationMessage {
-  display: block;
-  color: orange;
-  margin-top: 2px;
-  margin-left: 2px;
+#exclusion-rules input {
+  width: 100%;
 }
 
 #exclusion-rules .remove {
-  border: none;
-  color: #979ca0;
+  display: block;
+  padding: 0.35rem;
+  border-radius: 50%;
+  background: none;
+  color: var(--secondary-text);
 }
 
-#exclusion-rules .remove:hover {
-  color: #444;
+#exclusion-rules .remove:active {
+  background: var(--track);
+  color: var(--text);
 }
 
-input[name="pattern"],
-input[name="passKeys"],
-.exclusion-header-text {
-  width: 100%;
-  font-family: Consolas, "Liberation Mono", Courier, monospace;
-  font-size: 14px;
-}
-
-.exclusion-header-text {
-  padding-left: 3px;
-  color: #979ca0;
-}
-
-#exclusion-add-button {
-  float: right;
-  /* Add the spacing between the table's cells to the right margin of this button. */
-  margin-right: calc(var(--closeButtonWidth) + 4px);
-  margin-top: 10px;
-}
-
-footer {
-  background: #f5f5f5;
-  border-top: 1px solid #979ca0;
-  position: fixed;
-  bottom: 0px;
-  left: 0;
-  padding: 15px 0;
-  z-index: 10;
-  width: 100%;
-}
-
-#footer-content {
-  /* Leave room for the margins, so that the save button isn't cut off in narrow windows. */
-  width: calc(100% - 50px);
-  display: flex;
-  align-items: center;
-}
-
-#footer-help-text {
-  flex-grow: 1;
-  font-size: 12px;
-}
-
-#footer-save-options {
-  flex-grow: 0;
-}
-
-#save,
-#exclusion-add-button {
-  white-space: nowrap;
-}
-
-#backupLink {
-  cursor: pointer;
-}
-
-input#upload-backup {
-  max-width: 400px;
-}
-
-@media (prefers-color-scheme: light) {
-  button {
-    background-image: -webkit-linear-gradient(#ededed, #ededed 38%, #dedede);
-    border-color: rgba(0, 0, 0, 0.25);
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08), inset 0 1px 2px rgba(255, 255, 255, 0.75);
-    color: #444;
-    text-shadow: 0 1px 0 #f0f0f0;
-  }
-
-  button:hover {
-    background-image: -webkit-linear-gradient(#f0f0f0, #f0f0f0 38%, #e0e0e0);
-    border-color: rgba(0, 0, 0, 0.3);
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12), inset 0 1px 2px rgba(255, 255, 255, 0.95);
-    color: black;
-  }
-
-  button:active {
-    background-image: -webkit-linear-gradient(#e7e7e7, #e7e7e7 38%, #d7d7d7);
-    box-shadow: none;
-    text-shadow: none;
-  }
-
-  button[disabled],
-  button[disabled]:hover,
-  button[disabled]:active {
-    background-image: -webkit-linear-gradient(#ededed, #ededed 38%, #dedede);
-    border-color: rgba(0, 0, 0, 0.25);
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08), inset 0 1px 2px rgba(255, 255, 255, 0.75);
-    text-shadow: 0 1px 0 #f0f0f0;
-    color: #888;
+@media (hover: hover) and (pointer: fine) {
+  #exclusion-rules .remove:hover {
+    background: var(--track);
+    color: var(--text);
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  header {
-    border-bottom: 1px solid #999;
+#exclusion-rules .remove svg {
+  display: block;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+
+/*
+ * Narrow windows, such as in Split View: the sidebar becomes a bar at the top.
+ */
+
+@media (max-width: 720px) {
+  body.with-sidebar {
+    display: block;
   }
 
-  pre {
-    border-left: 1px solid #666;
+  /* It floats over the page as it scrolls. */
+  #sidebar {
+    z-index: 2;
+    display: flex;
+    gap: 0.1rem;
+    width: fit-content;
+    max-width: calc(100% - 1.5rem);
+    height: auto;
+    margin: 0.75rem auto 0;
+    padding: 0.3rem;
+    overflow-x: auto;
+    border-radius: 10rem;
+    scrollbar-width: none;
+    --glass-fill: color-mix(in srgb, var(--background) 65%, transparent);
+  }
+
+  /* This would scroll along with the links. */
+  #sidebar::before {
+    display: none;
+  }
+
+  #sidebar #commands-link {
+    margin: 0;
+  }
+
+  #sidebar svg,
+  #app-name {
+    display: none;
+  }
+
+  #sidebar a {
+    padding: 0.4rem 0.9rem;
+    border-radius: 10rem;
+  }
+
+  main {
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  .note dl {
+    display: block;
+  }
+
+  .note dd {
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* Touch screens need larger targets: at least 44pt. */
+@media (pointer: coarse) {
+  .row {
+    min-height: 44px;
+  }
+
+  #sidebar a,
+  .segmented label,
+  button,
+  .button {
+    min-height: 44px;
+    align-content: center;
   }
 
   #exclusion-rules .remove {
-    border: none;
-    color: var(--vimium-foreground-text-color);
+    min-width: 44px;
+    padding: 0.6rem;
   }
 
-  #exclusion-rules .remove:hover {
-    color: #444;
-    color: #15c;
-    color: var(--vimium-link-color);
+  #exclusion-rules :is(td, th):nth-child(3) {
+    width: calc(44px + 0.85rem);
   }
 
-  footer {
-    background-color: var(--vimium-foreground-color);
-    border-color: rgba(255, 255, 255, 0.1);
+  /* Safari zooms in on fields with smaller text. */
+  input,
+  textarea,
+  select {
+    font-size: max(1em, 16px) !important;
+  }
+}
+
+/* Without movement. Pressed buttons still change color. */
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .button,
+  .swatch,
+  .segmented::before {
+    transition: none;
   }
 
-  /* Our dark mode style for buttons matches MacOS Mojave's dark mode style for HTML buttons. MacOS
-     will automatically apply a dark mode style to unstyled buttons, but that doesn't happen on
-     other OSes, so to be cross-platform, we have to set these styles ourselves. */
-  button {
-    background: none;
-    background-color: #2b2a32;
-    border-color: #8f8f9c;
-    border-width: 1px;
-    color: var(--vimium-foreground-text-color);
-    text-shadow: none;
+  button:active,
+  .button:active,
+  .theme:active .swatch {
+    transform: none;
   }
-  button:hover {}
-  button:active {}
 
-  button[disabled],
-  button[disabled]:hover,
-  button[disabled]:active {
-    color: #75747a;
-    border-color: #75747a;
-    background-color: #222127;
+  .theme:active .swatch {
+    opacity: 0.8;
   }
 }

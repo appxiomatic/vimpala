@@ -2,77 +2,72 @@
 <html>
   <head>
     <meta charset="UTF-8">
+    <meta name="color-scheme" content="light dark">
     <link rel="stylesheet" type="text/css" href="options.css">
     <link rel="stylesheet" type="text/css" href="action.css">
-    <link rel="stylesheet" type="text/css" href="../content_scripts/vimium.css">
     <script src="action.js" type="module"></script>
   </head>
 
-  <body class="vimium-body">
-    <div id="not-enabled-error" style="display: none">
-      <h1>
-        Vimpala is not running on this page.
-      </h1>
-      <p>
-        Safari asks before it lets an extension work on a website. To use Vimpala everywhere, open
-        Safari &gt; Settings &gt; Extensions &gt; Vimpala, and choose "Always Allow on Every Website".
-        Then reload the page.
-      </p>
-      <p>
-        Extensions never run on some pages, like Safari's Start Page.
-      </p>
+  <body>
+    <header>
+      <img src="../icons/icon128.png" alt="">
+      <div>
+        <h1>Vimpala</h1>
+        <p id="status" role="status"></p>
+      </div>
+    </header>
+
+    <div id="not-running" hidden>
+      <div class="group">
+        <p>
+          To use Vimpala everywhere, open Safari &gt; Settings &gt; Extensions &gt; Vimpala, and choose
+          <b>Always Allow on Every Website</b>. Then reload the page. What you do there isn't sent to us.
+        </p>
+      </div>
+      <p class="note">Extensions never run on some pages, such as Safari's Start Page.</p>
     </div>
 
-    <div id="dialog-body">
-      <div>
-        <span id="how-many-enabled">All</span> Vimpala keys are enabled on this page.
+    <div id="website" hidden>
+      <div class="group">
+        <label class="row">
+          <span>Use on this website <small id="hostname"></small></span>
+          <input id="enabled" type="checkbox" switch />
+        </label>
+        <label class="row" id="pass-keys-container">
+          <span>
+            Keys to ignore here
+            <small>
+              Vimpala leaves these to the website, so that its own shortcuts work. For example, type
+              <kbd>jkl</kbd> to use YouTube's own <kbd>j</kbd>, <kbd>k</kbd> and <kbd>l</kbd>.
+            </small>
+          </span>
+          <input id="pass-keys" type="text" class="code" placeholder="None" spellcheck="false" autocapitalize="off" autocorrect="off" />
+        </label>
       </div>
-
-      <div id="add-first-rule-container">
-        <button id="add-first-rule">Exclude Vimpala keys on this page</button>
-      </div>
-
-      <div id="exclusions-container" style="display: none">
-        <div id="exclusion-scroll-box">
-          <table id="exclusion-rules">
-            <thead>
-              <tr>
-                <td>
-                  <span class="exclusion-header-text">Patterns matching the current page</span>
-                </td>
-                <td><span class="exclusion-header-text">Keys to exclude</span></td>
-              </tr>
-            </thead>
-          </table>
-        </div>
-
-        <button id="exclusion-add-button">Add rule</button>
-      </div>
+      <p class="note" id="other-rules" hidden></p>
     </div>
 
-    <footer>
-      <div class="options-message">
-        See all exclusion rules on the <a id="optionsLink" target="_blank">Options</a> page.
-      </div>
-      <div>
-        <button id="cancel">Cancel</button>
-        <button id="save" disabled="true">No changes</button>
-      </div>
-    </footer>
-
-    <template id="exclusion-rule-template">
-      <tr class="rule">
-        <td>
-          <input type="text" name="pattern" spellcheck="false" placeholder="URL pattern" />
-          <div class="validationMessage"></div>
-        </td>
-        <td>
-          <input type="text" name="passKeys" spellcheck="false" placeholder="All" />
-        </td>
-        <td>
-          <input type="button" class="remove" value="&#x2716;" />
-        </td>
-      </tr>
-    </template>
+    <nav class="group">
+      <a class="row link" href="how_to_use.html" target="_blank">
+        <svg class="tile" style="--tile: #e8912d" viewBox="0 0 16 16"><path d="M5 2.5C3.2 5 5.5 6.5 5.7 9M11 2.5C12.8 5 10.5 6.5 10.3 9M5.7 9c0 2 .8 4.5 2.3 4.5s2.3-2.5 2.3-4.5c-1.400-.8-3.200-.8-4.600 0z" /></svg>
+        <span>How to Use Vimpala</span>
+        <svg class="chevron" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" /></svg>
+      </a>
+      <a class="row link" href="options.html" target="_blank">
+        <svg class="tile" style="--tile: #8e8e93" viewBox="0 0 16 16"><path d="M2.5 5h5M11.5 5h2M2.5 11h2M8.5 11h5" /><circle cx="9.5" cy="5" r="1.8" /><circle cx="6.5" cy="11" r="1.8" /></svg>
+        <span>Settings</span>
+        <svg class="chevron" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" /></svg>
+      </a>
+      <a class="row link" href="options.html#appearance" target="_blank">
+        <svg class="tile" style="--tile: #5e5ce6" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" /><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor" /></svg>
+        <span>Themes</span>
+        <svg class="chevron" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" /></svg>
+      </a>
+      <a class="row link" href="command_listing.html" target="_blank">
+        <svg class="tile" style="--tile: #636366" viewBox="0 0 16 16"><path d="M8 4.2C6.5 3.2 4.5 3 2.5 3v9c2 0 4 .2 5.5 1.2C9.5 12.2 11.5 12 13.5 12V3c-2 0-4 .2-5.5 1.2zM8 4.2v9" /></svg>
+        <span>All Commands</span>
+        <svg class="chevron" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" /></svg>
+      </a>
+    </nav>
   </body>
 </html>

@@ -10,14 +10,17 @@ analytics, advertising or accounts, and we run no server which it contacts.
 Vimpala handles your key presses on web pages, finds the links in them, and searches their text. Safari describes
 this as being able to read and change web pages. This happens on your Mac, and none of it is sent to us.
 
+We recommend allowing Vimpala on every website, because it only works where it's allowed. You can limit it to some
+websites in Safari > Settings > Extensions.
+
 ## What is stored on your Mac
 
 - Your settings.
 - Marks which you set, with the addresses of their pages.
 - Until you quit Safari: your open and recently closed tabs, so that you can switch to and reopen them, and your
   recent searches within pages. Closed tabs from private windows aren't stored.
-- If you turn on "History" in the options, which is off by default: the addresses and titles of up to 2,000
-  pages you visited. Private windows are never included. Turning the option off erases this list. Clearing the
+- If you turn on "Remember visited pages" in the settings, which is off by default: the addresses and titles of up to 2,000
+  pages you visited. Private windows are never included. You can clear this list in the settings, and turning the setting off erases it too. Clearing the
   history in Safari doesn't.
 
 Removing Vimpala from your Mac removes this data.

@@ -168,7 +168,7 @@ div.vimium-highlighted-frame {
 }
 
 iframe.vimium-help-dialog-frame {
-  background-color: rgba(10, 10, 10, 0.6);
+  background-color: rgba(10, 10, 10, 0.45);
   padding: 0px;
   top: 0px;
   left: 0px;
@@ -186,12 +186,13 @@ iframe.vimium-hud-frame {
   overflow: hidden;
   display: block;
   position: fixed;
-  width: 20%;
-  min-width: 350px;
-  height: 58px;
-  bottom: -14px;
-  right: 20px;
-  margin: 0 0 0 -40%;
+  /* This leaves room for the shadow. See hud_page.css. */
+  width: 440px;
+  max-width: 100%;
+  height: 90px;
+  bottom: 0;
+  right: 0;
+  margin: 0;
   border: none;
   z-index: 2147483647;
   opacity: 0;
@@ -215,13 +216,13 @@ iframe.vomnibar-frame {
 
   display: block;
   position: fixed;
-  width: calc(80% + 20px); /* same adjustment as in pages/vomnibar_page.js */
-  min-width: 400px;
-  height: calc(100% - 70px);
-  top: 70px;
-  left: 50%;
-  /* TODO(philc): Why are we doing this negative margin, rather than just using right: 20% ? */
-  margin: 0 0 0 -40%;
+  /* This leaves room for the shadow. See vomnibar_page.css. */
+  width: min(100%, 780px);
+  height: 90%;
+  top: 10%;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
   border: none;
   font-family: sans-serif;
   z-index: 2147483647;

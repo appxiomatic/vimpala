@@ -17,24 +17,15 @@ const defaultOptions = {
   linkHintNumbers: "0123456789",
   filterLinkHints: false,
   hideHud: false,
-  userDefinedLinkHintCss: `\
-div > .vimiumHintMarker {
-/* linkhint boxes */
-background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#FFF785),
-  color-stop(100%,#FFC542));
-border: 1px solid #E3BE23;
-}
-
-div > .vimiumHintMarker span {
-/* linkhint text */
-color: black;
-font-weight: bold;
-font-size: 12px;
-}
-
-div > .vimiumHintMarker > .matchingCharacter {
-}\
-`,
+  // The colors of our UI. See lib/themes.js.
+  theme: "default",
+  appearance: "auto", // Or "light" or "dark".
+  hintSize: "medium", // Or "small" or "large".
+  customHintColors: false,
+  hintBackgroundColor: "#ffc542",
+  hintTextColor: "#000000",
+  // The user's own CSS, which comes after the theme's. In Vimium, the default styles are in here.
+  userDefinedLinkHintCss: "",
   // Default exclusion rules.
   exclusionRules: [
     // Disable Vimium on Gmail.

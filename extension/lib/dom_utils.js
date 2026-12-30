@@ -689,12 +689,28 @@ const DomUtils = {
   // Inject the user's Vimium CSS styles onto the page. This is only necessary for our
   // safari-web-extension:// pages and frames.
   // - parent: The node to append the style tag to. Optional.
-  injectUserCss(parent) {
+  // - getCss: A function which returns the CSS for the given settings. Optional.
+  injectUserCss(parent, getCss = (settings) => Themes.pageCss(settings)) {
     const style = document.createElement("style");
     style.type = "text/css";
-    style.textContent = Settings.get("userDefinedLinkHintCss");
+    const update = () => {
+      style.textContent = getCss(Settings.getSettings());
+    };
+    update();
+    // Apply a new theme to pages which are already open.
+    Settings.addEventListener("change", update);
     parent = parent ?? document.head;
     parent.appendChild(style);
+  },
+
+  // For our pages which only show some of the theme's colors, such as the settings.
+  injectThemeVariables() {
+    this.injectUserCss(null, (settings) => Themes.variablesCss(settings));
+  },
+
+  // Like injectUserCss, for the pages of our own UI, which the theme also applies to.
+  injectThemeCss() {
+    this.injectUserCss(null, (settings) => Themes.uiCss(settings));
   },
 };
 

@@ -1,0 +1,378 @@
+/* The tutorial. It has its own colors, of a savanna by day and by night, whatever the theme is. */
+
+:root {
+  --sky: linear-gradient(#f7c98b, #fbe0b4 45%, #fdf0d8);
+  --sun: radial-gradient(circle, #fff8e1 0 32%, rgba(255, 220, 140, 0.55) 34%, transparent 70%);
+  --hill-1: #eebb78;
+  --hill-2: #dd9a52;
+  --hill-3: #b8733a;
+  --tree: #7d4a26;
+  --card: rgba(255, 252, 246, 0.94);
+  --text: #35241a;
+  --secondary-text: #76594a;
+  --line: rgba(90, 50, 20, 0.14);
+  --key: #ffffff;
+  --key-edge: rgba(90, 50, 20, 0.28);
+  --accent: #b3540f;
+  --done: #2e7d4f;
+  --glass-fill: rgba(255, 252, 246, 0.62);
+  --glass-filter: blur(24px) saturate(180%);
+  --glass-rim: rgba(255, 255, 255, 0.9);
+  --theme-bg: #fffaf1;
+  --theme-border: #b8733a;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sky: linear-gradient(#0f1531, #2a2850 50%, #593c5c);
+    --sun: radial-gradient(circle, #f6f1dc 0 22%, rgba(214, 214, 255, 0.28) 24%, transparent 65%);
+    --hill-1: #3f3052;
+    --hill-2: #2c2340;
+    --hill-3: #1a162b;
+    --tree: #120f20;
+    --card: rgba(31, 27, 46, 0.94);
+    --text: #f5eadc;
+    --secondary-text: #bcaeb8;
+    --line: rgba(255, 235, 215, 0.13);
+    --key: #3d3652;
+    --key-edge: rgba(0, 0, 0, 0.5);
+    --accent: #ffb566;
+    --done: #7fd6a0;
+    --glass-fill: rgba(31, 27, 46, 0.62);
+    --glass-rim: rgba(255, 255, 255, 0.35);
+    --theme-bg: #1f1b2e;
+    --theme-border: #bcaeb8;
+  }
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font: 17px/1.5 system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* It stays put while the page scrolls over it. */
+#scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--sky);
+}
+
+#sun {
+  position: absolute;
+  top: 3vh;
+  right: 1vw;
+  width: 300px;
+  height: 300px;
+  background: var(--sun);
+}
+
+#hills {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 52vh;
+}
+
+#progress {
+  position: fixed;
+  z-index: 2;
+  top: 16px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  width: min(380px, 100% - 32px);
+  height: 44px;
+  padding: 0 18px 0 14px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+#trail {
+  position: relative;
+  flex: 1;
+  height: 30px;
+  margin-right: 30px;
+  background: linear-gradient(var(--line), var(--line)) 0 100% / calc(100% + 30px) 2px no-repeat;
+  background-clip: border-box;
+}
+
+#runner {
+  position: absolute;
+  bottom: -1px;
+  left: calc(var(--progress, 0) * 100%);
+  width: 30px;
+  height: 30px;
+  transition: left 600ms var(--ease-out);
+}
+
+main {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 0 20px 40px;
+}
+
+header {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 86vh;
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(38px, 7vw, 60px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+header p {
+  max-width: 480px;
+  margin: 18px auto 0;
+  font-size: 19px;
+}
+
+header .start {
+  margin-top: 34px;
+  font-weight: 600;
+}
+
+section {
+  position: relative;
+  margin-bottom: 34px;
+  padding: 28px 32px;
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: 0 0 0 0.5px var(--line), 0 14px 34px rgba(60, 30, 10, 0.16);
+}
+
+h2 {
+  margin: 0;
+  font-size: 25px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+section p {
+  margin: 10px 0 0;
+}
+
+.tip {
+  color: var(--secondary-text);
+  font-size: 14px;
+}
+
+.story {
+  padding-left: 16px;
+  border-left: 3px solid var(--line);
+  font-family: ui-serif, serif;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  box-sizing: border-box;
+  padding: 0.05em 0.4em;
+  border-radius: 0.4em;
+  background: var(--key);
+  box-shadow: 0 0 0 0.5px var(--key-edge), 0 1.5px 0 var(--key-edge);
+  font: 0.86em/1.5 ui-monospace, monospace;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* The keys to try. They sink when they're pressed, and stay marked. */
+.keys {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.keys kbd {
+  min-width: 54px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  box-shadow: 0 0 0 0.5px var(--key-edge), 0 4px 0 var(--key-edge);
+  font-size: 21px;
+  font-weight: 600;
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+
+.keys kbd.pressed {
+  background: var(--done);
+  color: var(--card);
+}
+
+kbd.down,
+.keys kbd.down {
+  box-shadow: 0 0 0 0.5px var(--key-edge), 0 0 0 var(--key-edge);
+  transform: translateY(3px);
+}
+
+section.done h2::after {
+  content: "\2713" / "Done";
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 10px;
+  border-radius: 50%;
+  background: var(--done);
+  color: var(--card);
+  font-size: 15px;
+  vertical-align: 3px;
+}
+
+#meadow {
+  position: relative;
+  height: 104px;
+  margin-top: 20px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(transparent 76%, var(--hill-2) 76%), var(--sky);
+}
+
+#walker {
+  position: absolute;
+  bottom: 10px;
+  left: calc(50% - 44px);
+  width: 88px;
+  height: 88px;
+  transform: translateX(var(--x, 0)) scaleX(var(--facing, 1));
+  transition: transform 260ms var(--ease-out);
+}
+
+a {
+  color: var(--accent);
+}
+
+.places,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.places a,
+.links a {
+  padding: 7px 16px;
+  border-radius: 100px;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+#arrival {
+  color: var(--done);
+  font-weight: 600;
+}
+
+dl {
+  margin: 16px 0 0;
+}
+
+dl div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+dl div:first-child {
+  border-top: none;
+}
+
+dt {
+  flex: 0 0 84px;
+}
+
+dd {
+  margin: 0;
+}
+
+footer {
+  padding: 40px 32px;
+  border-radius: 26px;
+  background: var(--card);
+  text-align: center;
+}
+
+/* Photos fill the top of their card. */
+.photo {
+  display: block;
+  width: calc(100% + 64px);
+  height: 250px;
+  margin: -28px -32px 24px;
+  object-fit: cover;
+  object-position: 50% 3%;
+  border-radius: 26px 26px 0 0;
+}
+
+footer .photo {
+  height: 320px;
+  margin-top: -40px;
+  object-position: 50% 45%;
+}
+
+.credit {
+  margin-top: 22px;
+  color: var(--secondary-text);
+  font-size: 12px;
+}
+
+footer .links {
+  justify-content: center;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  section {
+    padding: 24px 20px;
+  }
+
+  .photo {
+    width: calc(100% + 40px);
+    margin: -24px -20px 20px;
+  }
+
+  footer {
+    padding-inline: 20px;
+  }
+
+  .keys kbd {
+    min-width: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #runner,
+  #walker,
+  .keys kbd {
+    transition: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --card: Canvas;
+    --text: CanvasText;
+    --secondary-text: CanvasText;
+  }
+}

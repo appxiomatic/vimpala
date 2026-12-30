@@ -49,5 +49,9 @@ export function populatePage() {
 
 const testEnv = globalThis.window == null;
 if (!testEnv) {
-  document.addEventListener("DOMContentLoaded", populatePage);
+  document.addEventListener("DOMContentLoaded", async () => {
+    await Settings.onLoaded();
+    DomUtils.injectThemeVariables();
+    populatePage();
+  });
 }

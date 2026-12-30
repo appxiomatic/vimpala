@@ -45,6 +45,62 @@ context("options page", () => {
     assert.equal("example.com", el.value);
   });
 
+  should("save valid changes, but not those with errors", async () => {
+    optionsPage.getEl("smoothScroll").checked = false;
+    optionsPage.getEl("scrollStepSize").value = "0";
+    await optionsPage.save();
+    assert.isFalse(Settings.get("smoothScroll"));
+    assert.equal(Settings.defaultOptions.scrollStepSize, Settings.get("scrollStepSize"));
+    optionsPage.getEl("scrollStepSize").value = "80";
+    await optionsPage.save();
+    assert.equal(80, Settings.get("scrollStepSize"));
+  });
+
+  should("keep both changes when saves overlap", async () => {
+    optionsPage.getEl("smoothScroll").checked = false;
+    const firstSave = optionsPage.save();
+    optionsPage.getEl("hideHud").checked = true;
+    await Promise.all([firstSave, optionsPage.save()]);
+    assert.isFalse(Settings.get("smoothScroll"));
+    assert.isTrue(Settings.get("hideHud"));
+  });
+
+  should("keep changes which were made elsewhere", async () => {
+    const rules = [{ passKeys: "", pattern: "example.com" }];
+    optionsPage.getEl("searchUrl").value = "https://example.com/?q=";
+    await Settings.set("exclusionRules", rules);
+    optionsPage.updateFormFromSettings();
+    assert.equal("https://example.com/?q=", optionsPage.getEl("searchUrl").value);
+    assert.equal("example.com", document.querySelector("#exclusion-rules [name=pattern]").value);
+    await optionsPage.save();
+    assert.equal(rules, Settings.get("exclusionRules"));
+    assert.equal("https://example.com/?q=", Settings.get("searchUrl"));
+  });
+
+  should("offer every theme, and save the chosen one", async () => {
+    const els = Array.from(document.querySelectorAll("[name=theme]"));
+    assert.equal(Object.keys(Themes.themes), els.map((el) => el.value));
+    assert.equal("default", els.find((el) => el.checked).value);
+    els.find((el) => el.value == "nord").checked = true;
+    await optionsPage.save();
+    assert.equal("nord", Settings.get("theme"));
+  });
+
+  should("show the default theme if the stored one is unknown", async () => {
+    await Settings.set("theme", "from-the-future");
+    await optionsPage.init();
+    assert.equal("default", document.querySelector("[name=theme]:checked").value);
+  });
+
+  should("only show the URL of custom search engines", async () => {
+    const container = document.querySelector("#search-url-container");
+    assert.isTrue(container.hidden);
+    optionsPage.getEl("searchUrl").value = "https://example.com/?q=";
+    await optionsPage.save();
+    assert.isFalse(container.hidden);
+    assert.equal("", document.querySelector("#search-engine").value);
+  });
+
   context("backup", () => {
     should("exclude settings which are default values", () => {
       const settings = JSON.parse(optionsPage.prepareBackupSettings());

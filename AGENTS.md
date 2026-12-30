@@ -1,6 +1,6 @@
 # Vimpala
 
-A Safari Web Extension for macOS: a fork of Vimium with an app around it. [README.md](README.md) covers building and
+A Safari Web Extension for macOS with an app around it. It's inspired by Vimium, and began as a fork of it. [README.md](README.md) covers building and
 using it, and [UPSTREAM.md](UPSTREAM.md) how it differs from Vimium, and WebKit's quirks. Read that before changing
 `extension/`.
 
