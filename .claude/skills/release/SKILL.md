@@ -10,7 +10,8 @@ release on GitHub, and the user publishes the draft.
 
 **GitHub doesn't build releases.** Until version 1.0.0 it did, but we decided on 2026-12-30 to stop relying on it, because
 releases took too long: jobs waited 15 to 25 minutes for a machine, and often never got one. Don't bring that workflow
-back unless the user asks. GitHub Actions only runs the tests.
+back unless the user asks. GitHub Actions only runs the tests
+and publishes the website.
 
 ## Rules
 

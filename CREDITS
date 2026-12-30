@@ -59,3 +59,7 @@ Photos, in extension/pages/images/ and website/images/, both by Charles J. Sharp
 (https://creativecommons.org/licenses/by-sa/4.0/), resized and compressed:
   impala-herd.jpg: https://commons.wikimedia.org/wiki/File:Impala_(Aepyceros_melampus)_female_with_red-billed_oxpecker_Kruger.jpg
   impala-oxpecker.jpg: https://commons.wikimedia.org/wiki/File:Red-billed_oxpecker_(Buphagus_erythrorhynchus)_on_impala_(Aepyceros_melampus).jpg
+
+Design skills for coding agents, in .agents/skills/, both under the MIT license. They aren't part of the app:
+  apple-design, emil-design-eng: https://github.com/emilkowalski/skills
+  glassmorphism: https://github.com/iart-ai/web-animation-skills
